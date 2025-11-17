@@ -4,6 +4,15 @@
 boolean EndWord;
 Word currentWord;
 
+const char *banned_words[] = {
+    // TODO : Kata_kasar_i diubah sesuai kebutuhan
+    "kata_kasar_1",
+    "kata_kasar_2",
+    "kata_kasar_3",
+    // ...
+    NULL 
+};
+
 void IgnoreBlanks()
 {
     /* Mengabaikan satu atau beberapa BLANK
@@ -73,4 +82,29 @@ void CopyWord()
         else
             break;
     }
+}
+
+boolean IsSameWord(Word K1, char *str) {
+    int i = 0;
+    while (str[i] != '\0' && i < K1.Length) {
+        if (K1.TabWord[i] != str[i]) {
+            return false;
+        }
+        i++;
+    }
+    return (i == K1.Length && str[i] == '\0');
+}
+
+char** IsToxic(Word K1) {
+    const char **ptr = banned_words;
+    boolean found = false;
+    char** result = NULL;
+    while (*ptr != NULL) {
+        if (IsSameWord(K1, *ptr)) {
+            found = true;
+            result = (char**)ptr;
+        }
+        ptr++;
+    }
+    return found ? result : NULL;
 }

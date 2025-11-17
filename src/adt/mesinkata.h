@@ -46,4 +46,14 @@ void CopyWord();
           currentChar adalah karakter sesudah karakter terakhir yang diakuisisi.
           Jika panjang kata melebihi NMax, maka sisa kata "dipotong" */
 
+boolean IsSameWord(Word K1, char *str);
+/* Fungsi untuk membandingkan apakah sebuah Word sama dengan string tertentu
+   Dua kata dikatakan sama jika panjang dan urutan karakternya identik
+   I.S. K1 dan str terdefinisi
+   F.S. Mengembalikan true jika K1 sama dengan str, false jika tidak
+
+   Contoh:
+   - K1 = "KOMA", str = "KOMA" -> return true
+   - K1 = "TITIK", str = "KOMA" -> return false
+   - K1 = "", str = "" -> return true */
 #endif
