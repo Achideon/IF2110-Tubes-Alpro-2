@@ -45,24 +45,24 @@ VoteNode *newVote(const char *user_id,
 AddressVote newNodeVote(VoteNode *v);
 
 /* List dasar */
-void createVoteList(VoteList *L);
-bool isVoteListEmpty(VoteList L);
+void createVoteList(VoteList *l);
+bool isVoteListEmpty(VoteList l);
 
 /* Insert */
-void insertFirstVote(VoteList *L, VoteNode *v);
-void insertLastVote(VoteList *L, VoteNode *v);
-void insertAtVote(VoteList *L, VoteNode *v, int idx);
+void insertFirstVote(VoteList *l, VoteNode *v);
+void insertLastVote(VoteList *l, VoteNode *v);
+void insertAtVote(VoteList *l, VoteNode *v, int idx);
 
 /* Delete */
-void deleteFirstVote(VoteList *L, VoteNode **removed);
-void deleteLastVote(VoteList *L, VoteNode **removed);
-void deleteAtVote(VoteList *L, int idx, VoteNode **removed);
+void deleteFirstVote(VoteList *l, VoteNode **removed);
+void deleteLastVote(VoteList *l, VoteNode **removed);
+void deleteAtVote(VoteList *l, int idx, VoteNode **removed);
 
 /* Linked list utilities */
-int voteListLength(VoteList L);
+int voteListLength(VoteList l);
 
 /* Search */
-VoteNode *findVote(VoteList L,
+VoteNode *findVote(VoteList l,
                    const char *user_id,
                    TargetType ttype,
                    const char *target_id);
@@ -71,7 +71,7 @@ VoteNode *findVote(VoteList L,
 void updateVoteType(VoteNode *v, VoteType newVote);
 
 /* Delete berdasarkan parameter voting */
-void deleteVoteByParameters(VoteList *L,
+void deleteVoteByParameters(VoteList *l,
                             const char *user_id,
                             TargetType ttype,
                             const char *target_id);

@@ -30,38 +30,38 @@ AddressVote newNodeVote(VoteNode *v)
     return p;
 }
 
-void createVoteList(VoteList *L)
+void createVoteList(VoteList *l)
 {
-    L->head = NULL;
+    l->head = NULL;
 }
 
-bool isVoteListEmpty(VoteList L)
+bool isVoteListEmpty(VoteList l)
 {
-    return (L.head == NULL);
+    return (l.head == NULL);
 }
 
-void insertFirstVote(VoteList *L, VoteNode *v)
+void insertFirstVote(VoteList *l, VoteNode *v)
 {
     AddressVote p = newNodeVote(v);
     if (p != NULL)
     {
-        p->next = L->head;
-        L->head = p;
+        p->next = l->head;
+        l->head = p;
     }
 }
 
-void insertLastVote(VoteList *L, VoteNode *v)
+void insertLastVote(VoteList *l, VoteNode *v)
 {
     AddressVote p = newNodeVote(v);
     if (p != NULL)
     {
-        if (L->head == NULL)
+        if (l->head == NULL)
         {
-            L->head = p;
+            l->head = p;
         }
         else
         {
-            AddressVote last = L->head;
+            AddressVote last = l->head;
             while (last->next != NULL)
             {
                 last = last->next;
@@ -71,11 +71,11 @@ void insertLastVote(VoteList *L, VoteNode *v)
     }
 }
 
-void insertAtVote(VoteList *L, VoteNode *v, int idx)
+void insertAtVote(VoteList *l, VoteNode *v, int idx)
 {
     if (idx == 0)
     {
-        insertFirstVote(L, v);
+        insertFirstVote(l, v);
         return;
     }
 
@@ -83,7 +83,7 @@ void insertAtVote(VoteList *L, VoteNode *v, int idx)
     if (p == NULL)
         return;
 
-    AddressVote prev = L->head;
+    AddressVote prev = l->head;
     int i = 0;
 
     while (i < idx - 1 && prev != NULL)
@@ -99,26 +99,26 @@ void insertAtVote(VoteList *L, VoteNode *v, int idx)
     }
 }
 
-void deleteFirstVote(VoteList *L, VoteNode **removed)
+void deleteFirstVote(VoteList *l, VoteNode **removed)
 {
-    AddressVote p = L->head;
+    AddressVote p = l->head;
     *removed = p->info;
-    L->head = p->next;
+    l->head = p->next;
     free(p);
 }
 
-void deleteLastVote(VoteList *L, VoteNode **removed)
+void deleteLastVote(VoteList *l, VoteNode **removed)
 {
-    if (L->head->next == NULL)
+    if (l->head->next == NULL)
     {
-        *removed = L->head->info;
-        free(L->head);
-        L->head = NULL;
+        *removed = l->head->info;
+        free(l->head);
+        l->head = NULL;
     }
     else
     {
         AddressVote prev = NULL;
-        AddressVote p = L->head;
+        AddressVote p = l->head;
 
         while (p->next != NULL)
         {
@@ -132,15 +132,15 @@ void deleteLastVote(VoteList *L, VoteNode **removed)
     }
 }
 
-void deleteAtVote(VoteList *L, int idx, VoteNode **removed)
+void deleteAtVote(VoteList *l, int idx, VoteNode **removed)
 {
     if (idx == 0)
     {
-        deleteFirstVote(L, removed);
+        deleteFirstVote(l, removed);
         return;
     }
 
-    AddressVote prev = L->head;
+    AddressVote prev = l->head;
     int i = 0;
 
     while (i < idx - 1 && prev->next != NULL)
@@ -155,10 +155,10 @@ void deleteAtVote(VoteList *L, int idx, VoteNode **removed)
     free(p);
 }
 
-int voteListLength(VoteList L)
+int voteListLength(VoteList l)
 {
     int count = 0;
-    AddressVote p = L.head;
+    AddressVote p = l.head;
 
     while (p != NULL)
     {
@@ -168,12 +168,12 @@ int voteListLength(VoteList L)
     return count;
 }
 
-VoteNode *findVote(VoteList L,
+VoteNode *findVote(VoteList l,
                    const char *user_id,
                    TargetType ttype,
                    const char *target_id)
 {
-    AddressVote p = L.head;
+    AddressVote p = l.head;
 
     while (p != NULL)
     {
@@ -194,12 +194,12 @@ void updateVoteType(VoteNode *v, VoteType newVote)
     v->vote_type = newVote;
 }
 
-void deleteVoteByParameters(VoteList *L,
+void deleteVoteByParameters(VoteList *l,
                             const char *user_id,
                             TargetType ttype,
                             const char *target_id)
 {
-    AddressVote p = L->head;
+    AddressVote p = l->head;
     AddressVote prev = NULL;
     int index = 0;
 
@@ -211,7 +211,7 @@ void deleteVoteByParameters(VoteList *L,
             strcmp(v->target_id, target_id) == 0)
         {
             VoteNode *removed;
-            deleteAtVote(L, index, &removed);
+            deleteAtVote(l, index, &removed);
             free(removed);
             return;
         }
