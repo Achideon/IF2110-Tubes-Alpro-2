@@ -56,4 +56,17 @@ boolean IsSameWord(Word K1, char *str);
    - K1 = "KOMA", str = "KOMA" -> return true
    - K1 = "TITIK", str = "KOMA" -> return false
    - K1 = "", str = "" -> return true */
+
+boolean IsAllDigit(Word W);
+/* true jika semua karakter di W.TabWord[0..Length-1] adalah '0'..'9' */
+
+int WordToInt(Word W, boolean *valid);
+/* Mengubah Word jadi integer. *valid = false jika ada non-digit atau overflow sederhana. */
+
+void WordToString(Word W, char *s);
+/* Menyalin W ke s dan menambahkan '\0' di akhir. 
+   Pastikan buffer s punya ukuran minimal W.Length + 1.
+*/
+
+void PrintWord(Word w);
 #endif
