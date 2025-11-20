@@ -6,14 +6,15 @@
 #include <time.h>
 #include "boolean.h"
 #include "mesinkata.h"
+#include "../utils/string.h"
 
 /* Kamus Umum */
-#define MAX_USERNAME_LENGTH 255
-#define MAX_PASSWORD_LENGTH 20
+#define MAX_USERNAME_LENGTH 256
+#define MAX_PASSWORD_LENGTH 21
 
 /* Definisi struct user */
 typedef struct {
-    char userID[7]; /* formatnya 'USERXXX', bisa diubah jadi integer XXX */
+    char userID[8]; /* formatnya 'USERXXX', bisa diubah jadi integer XXX */
     char username[MAX_USERNAME_LENGTH];
     char password[MAX_PASSWORD_LENGTH];
     int karma;

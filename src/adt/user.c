@@ -4,6 +4,7 @@
 #include <time.h>
 #include "user.h"
 #include "mesinkata.h"
+#include "../utils/string.h"
 
 void createLinkedList (UserAddress *L){
     *L = NULL;
@@ -64,7 +65,7 @@ boolean isValidUsername(ListUser l, Word username, char *userID){
     while (Ltemp != NULL && !found){
         if (IsSameWord(username, Ltemp->info.username)){
             found = true;
-            strcpy(userID, Ltemp->info.userID); // bakalan diganti sama strcpy buatan
+            copyString(userID, Ltemp->info.userID); // bakalan diganti sama strcpy buatan
         } else {
             Ltemp = NEXT(Ltemp);
         }
@@ -76,7 +77,7 @@ boolean isValidPassword(ListUser l, Word password, char *userID){
     UserAddress Ltemp = &l;
     boolean found = false;
     while (Ltemp != NULL && !found){
-        if (strcmp(Ltemp->info.userID, userID) == 0){ // bakalan diganti sama strcmp buatan
+        if (isStringSame(Ltemp->info.userID, userID)){ // bakalan diganti sama strcmp buatan
             found = true;
         } else {
             Ltemp = NEXT(Ltemp);
