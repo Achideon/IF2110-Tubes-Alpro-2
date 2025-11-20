@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include <time.h>
 #include "user.h"
+#include "mesinkata.h"
 
 void createLinkedList (UserAddress *L){
     *L = NULL;
@@ -19,7 +20,7 @@ UserAddress newUserNode(User val){
 }
 
 /*Menghasilkan true jika L kosong dan false jika tidak kosong*/
-boolean isLinkedListEmpty (UserAddress L){
+boolean isUserListEmpty (UserAddress L){
     return (L == NULL);
 }
 
@@ -39,7 +40,7 @@ UserAddress insertLastUser(UserAddress *L, User val){
 }
 
 void createUser(User *user){
-    user->user_id[0] = '\0';
+    user->userID[0] = '\0';
     user->username[0] = '\0';
     user->password[0] = '\0';
     user->karma = 0;
@@ -48,22 +49,22 @@ void createUser(User *user){
 
 // I.S. l harus terdefinisi, dan username unik
 // F.S. Mengeluarkan l di mana pengguna telah membuat akun baru
-void addNewUser(ListUser *l, char * username, char * password){
+void addNewUser(ListUser *l, Word username, Word password){
     User newUser;
     createUser(&newUser);
     UserAddress newNode = insertLastUser(l, newUser);
-    snprintf(newNode->info.user_id, 7, "USER%03d", LENGTH(newNode));
-    strcpy(newNode->info.username, username); // tungguin mesin kata
-    strcpy(newNode->info.password, password); // tungguin mesin kata
+    snprintf(newNode->info.userID, 7, "USER%03d", LENGTH(newNode));
+    WordToString(username, newNode->info.username);
+    WordToString(password, newNode->info.password);
 }
 
-// Mengecek apakah masukan Username dari pengguna ada di database
-boolean isValidUsername(ListUser l, char * username){
+boolean isValidUsername(ListUser l, Word username, char *userID){
     UserAddress Ltemp = &l;
     boolean found = false;
     while (Ltemp != NULL && !found){
-        if (strcmp(Ltemp->info.username, username) == 0){ // tungguin mesin kata
+        if (IsSameWord(username, Ltemp->info.username)){
             found = true;
+            strcpy(userID, Ltemp->info.userID); // bakalan diganti sama strcpy buatan
         } else {
             Ltemp = NEXT(Ltemp);
         }
@@ -71,21 +72,21 @@ boolean isValidUsername(ListUser l, char * username){
     return found;
 }
 
-// Mengecek apakah input password dari user valid untuk akun tersebut
-boolean isValidPassword(ListUser l, char * password, char * currentID){
+boolean isValidPassword(ListUser l, Word password, char *userID){
     UserAddress Ltemp = &l;
     boolean found = false;
     while (Ltemp != NULL && !found){
-        if (strcmp(Ltemp->info.password, password) == 0){ // tungguin mesin kata
+        if (strcmp(Ltemp->info.userID, userID) == 0){ // bakalan diganti sama strcmp buatan
             found = true;
         } else {
             Ltemp = NEXT(Ltemp);
         }
     }
-    return found;
+    return found && IsSameWord(password, Ltemp->info.password);
 }
 
 // Mengecek apakah Username yang akan diregister unik
-boolean isUniqueUser(ListUser l, char * username){
-    return !isValidUsername(l, username);
+boolean isUniqueUser(ListUser l, Word username){
+    char userID[7]; // variabel fake buat simpen userID
+    return !isValidUsername(l, username, userID);
 }

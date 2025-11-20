@@ -2,9 +2,10 @@
 #define USERLIST_H
 
 #include <stdio.h>
-#include "boolean.h"
 #include <stdlib.h>
 #include <time.h>
+#include "boolean.h"
+#include "mesinkata.h"
 
 /* Kamus Umum */
 #define MAX_USERNAME_LENGTH 255
@@ -12,7 +13,7 @@
 
 /* Definisi struct user */
 typedef struct {
-    char user_id[7]; /* formatnya 'USERXXX', bisa diubah jadi integer XXX */
+    char userID[7]; /* formatnya 'USERXXX', bisa diubah jadi integer XXX */
     char username[MAX_USERNAME_LENGTH];
     char password[MAX_PASSWORD_LENGTH];
     int karma;
@@ -46,8 +47,8 @@ void createLinkedList (UserAddress *L);
 // Membuat sebuah node baru bernilai val
 UserAddress newUserNode(User val);
 
-boolean isUserListEmpty (UserAddress L);
 /*Menghasilkan true jika L kosong dan false jika tidak kosong*/
+boolean isUserListEmpty (UserAddress L);
 
 UserAddress insertLastUser(UserAddress *L, User val);
 
@@ -58,15 +59,16 @@ void createUser(User *user);
 
 // I.S. l harus terdefinisi, dan username unik
 // F.S. Mengeluarkan l di mana pengguna telah membuat akun baru
-void addNewUser(ListUser *l, char * username, char * password);
+void addNewUser(ListUser *l, Word username, Word password);
 
 // Mengecek apakah masukan Username dari pengguna ada di database
-boolean isValidUsername(ListUser l, char * username);
+// Jika terdapat username yang sesuai, mengembalikan true dan userID dari user tersebut melalui parameter userID
+boolean isValidUsername(ListUser l, Word username, char *userID);
 
 // Mengecek apakah input password dari user valid untuk akun tersebut
-boolean isValidPassword(ListUser l, char * password, char * currentID);
+boolean isValidPassword(ListUser l, Word password, char *userID);
 
 // Mengecek apakah Username yang akan diregister unik
-boolean isUniqueUser(ListUser l, char * username);
+boolean isUniqueUser(ListUser l, Word username);
 
 #endif
