@@ -108,3 +108,35 @@ char** IsToxic(Word K1) {
     }
     return found ? result : NULL;
 }
+
+boolean IsAllDigit(Word W) {
+    if (W.Length == 0) return false;
+    for (int i = 0; i < W.Length; i++) {
+        if (W.TabWord[i] < '0' || W.TabWord[i] > '9') return false;
+    }
+    return true;
+}
+
+int WordToInt(Word W, boolean *valid) {
+    int result = 0;
+    *valid = IsAllDigit(W);
+    if (!(*valid)) return 0;
+
+    for (int i = 0; i < W.Length; i++) {
+        result = result * 10 + (W.TabWord[i] - '0');
+    }
+    return result;
+}
+
+void WordToString(Word W, char *s) {
+    for (int i = 0; i < W.Length; i++) {
+        s[i] = W.TabWord[i];
+    }
+    s[W.Length] = '\0';
+}
+
+void PrintWord(Word W) {
+    for (int i = 0; i < W.Length; i++) {
+        putchar(W.TabWord[i]);
+    }
+}
