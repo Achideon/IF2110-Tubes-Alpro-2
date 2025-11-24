@@ -53,8 +53,8 @@ void createUser(User *user){
 void addNewUser(ListUser *l, Word username, Word password){
     User newUser;
     createUser(&newUser);
-    UserAddress newNode = insertLastUser(l, newUser);
-    snprintf(newNode->info.userID, 7, "USER%03d", LENGTH(newNode));
+    UserAddress newNode = insertLastUser(&l, newUser);
+    snprintf(newNode->info.userID, 7, "USER%03d", ID(newNode));
     WordToString(username, newNode->info.username);
     WordToString(password, newNode->info.password);
 }
@@ -90,4 +90,32 @@ boolean isValidPassword(ListUser l, Word password, char *userID){
 boolean isUniqueUser(ListUser l, Word username){
     char userID[7]; // variabel fake buat simpen userID
     return !isValidUsername(l, username, userID);
+}
+
+// Buat debugging
+void printUserList(UserAddress L) {
+    printf("\n\n=============== DATA USER DIMUAT ===============\n");
+    if (isUserListEmpty(L)) {
+        printf("List user kosong. Tidak ada data yang dimuat.\n");
+        return;
+    }
+
+    UserAddress P = L;
+    int count = 0;
+    
+    char time_buffer[25]; 
+    struct tm *tm_info;
+
+    while (P != NULL) {
+        tm_info = localtime(&INFO(P).created_at);
+
+        strftime(time_buffer, sizeof(time_buffer), "%Y-%m-%d %H:%M:%S", tm_info);
+
+        printf("USER %03d: Username: %s | Karma: %d | Dibuat: %s | ID Node: %d\n", 
+               count + 1, INFO(P).username, INFO(P).karma, time_buffer, ID(P));
+        P = NEXT(P);
+        count++;
+    }
+    printf("Total User Dimuat: %d\n", count);
+    printf("==============================================\n");
 }

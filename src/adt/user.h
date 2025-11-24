@@ -72,4 +72,5 @@ boolean isValidPassword(ListUser l, Word password, char *userID);
 // Mengecek apakah Username yang akan diregister unik
 boolean isUniqueUser(ListUser l, Word username);
 
+void printUserList(UserAddress L);
 #endif
