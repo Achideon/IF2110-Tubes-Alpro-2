@@ -71,16 +71,32 @@ void CopyWord()
               currentChar = BLANK atau currentChar = MARK;
               currentChar adalah karakter sesudah karakter terakhir yang diakuisisi.
               Jika panjang kata melebihi CAPACITY, maka sisa kata terpotong */
+    boolean inQuote = false;
+    if (currentChar == '"') {
+        inQuote = true;
+        ADV();  // lewati tanda kutip pertama
+    }
+
     currentWord.Length = 0;
-    while (currentChar != BLANK && currentChar != MARK)
-    {
-        if (currentWord.Length < NMax)
-        { // jika lebih akan terpotong
-            currentWord.TabWord[currentWord.Length++] = currentChar;
-            ADV();
+    while (currentChar != MARK) {
+        if (inQuote) {
+            /* MODE DI DALAM KUTIP */
+            if (currentChar == '"') {
+                ADV(); // lewati kutip penutup
+                break;
+            }
+        } else {
+            /* MODE NORMAL */
+            if (currentChar == BLANK) {
+                break;
+            }
         }
-        else
-            break;
+
+        if (currentWord.Length < NMax) {
+            currentWord.TabWord[currentWord.Length++] = currentChar;
+        }
+
+        ADV();
     }
 }
 
