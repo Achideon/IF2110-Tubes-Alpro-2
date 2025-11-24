@@ -1,0 +1,39 @@
+#include "post.h"
+
+void CreatePost(
+    Post *p,
+    char *post_id,
+    char *sub_id,
+    char *author_id,
+    char *title,
+    char *content
+) {
+    strcpy(p->id, post_id);
+    strcpy(p->sub_id, sub_id);
+    strcpy(p->author_id, author_id);
+    strcpy(p->title, title);
+    strcpy(p->content, content);
+
+    p->created_at = time(NULL);
+    p->upvotes = 0;
+    p->downvotes = 0;
+}
+
+void UpvotePost(Post *p) {
+    p->upvotes++;
+}
+
+void DownvotePost(Post *p) {
+    p->downvotes++;
+}
+
+
+void PrintPostDetail(Post p) {
+    printf("Post ID : %s\n", p.id);
+    printf("Sub     : %s\n", p.sub_id);
+    printf("Author  : %s\n", p.author_id);
+    printf("Tanggal : %s", ctime(&p.created_at));
+    printf("\nJudul : %s\n", p.title);
+    printf("Isi   :\n%s\n\n", p.content);
+    printf("Upvote: %d | Downvote: %d\n", p.upvotes, p.downvotes);
+}
