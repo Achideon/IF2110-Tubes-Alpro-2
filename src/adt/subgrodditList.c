@@ -48,30 +48,39 @@ boolean isSubGrodditNameUnique(SubGrodditList list, Word name) {
     return true;
 }
 
-void addSubGroddit(SubGrodditList *list, Word name) {
-    if (!IsValidSubGrodditName(name)) { 
+void addSubGrodditToLast(SubGrodditList *list, Word name) {
+    if (!IsValidSubGrodditName(name)) {
         return;
     }
 
     if (!isSubGrodditNameUnique(*list, name)) {
-        printf("Nama subgroddit sudah diambil.\n");
         return;
     }
 
     SubGrodditAddress new_node = (SubGrodditAddress) malloc(sizeof(SubGrodditNode));
     if (new_node == NULL) {
-        return;
+        return;  
     }
 
     char idBuf[MAX_SUBGRODDIT_ID_LEN];
     generateSubGrodditId(list, idBuf);
 
     CreateSubGrodditFromWord(&new_node->data, idBuf, name);
+    new_node->next = NULL;
 
-    new_node->next = list->head;
-    list->head = new_node;
+    if (list->head == NULL) {
+        list->head = new_node;
+    } else {
+        SubGrodditAddress p = list->head;
+        while (p->next != NULL) {
+            p = p->next;
+        }
+        p->next = new_node;
+    }
+
     list->length++;
 }
+
 
 SubGrodditAddress findSubGrodditByName(SubGrodditList list, Word name) {
     SubGrodditAddress p = list.head;

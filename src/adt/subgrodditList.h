@@ -30,7 +30,7 @@ boolean isSubGrodditNameUnique(SubGrodditList list, Word name);
 
 // Menambahkan subGroddit baru dengan nama name ke list list.
 
-void addSubGroddit(SubGrodditList *list, Word name);
+void addSubGrodditToLast(SubGrodditList *list, Word name);
 
 // Mencari subGroddit yang memiliki nama name (word).
 SubGrodditAddress findSubGrodditByName(SubGrodditList list, Word name);
