@@ -1,56 +1,52 @@
 #include "subgroddit.h"
 
-
-void createSubGrodditList(SubGrodditList *list) {
-    list->head = NULL;
-    list->length = 0;
+static void CopyCString(char *dest, char *src, int maxLen) {
+    int i = 0;
+    while (src[i] != '\0' && i < maxLen - 1) {
+        dest[i] = src[i];
+        i++;
+    }
+    dest[i] = '\0';
 }
 
-void generateSubGrodditId(SubGrodditList *list, char *output) {
-    sprintf(output, "S%03d", list->length + 1);
+
+void CreateSubGroddit(SubGroddit *sg,char *sub_id,char *name) {
+    CopyCString(sg->id, sub_id, MAX_SUBGRODDIT_ID_LEN);
+    CopyCString(sg->name, name, MAX_SUBGRODDIT_NAME_LEN);
 }
 
-boolean isSubGrodditNameUnique(SubGrodditList list, char *name) {
-    SubGrodditAddress p = list.head;
+void CreateSubGrodditFromWord(SubGroddit *sg,char *sub_id,Word nameWord) {
+    int i;
+    int limit;
 
-    while (p != NULL) {
-        if (strcmp(p->data.name, name) == 0) {
-            return false;  
-        }
-        p = p->next;
+    CopyCString(sg->id, sub_id, MAX_SUBGRODDIT_ID_LEN);
+
+    limit = nameWord.Length;
+    if (limit > MAX_SUBGRODDIT_NAME_LEN - 1) {
+        limit = MAX_SUBGRODDIT_NAME_LEN - 1;
     }
 
-    return true;  
+    for (i = 0; i < limit; i++) {
+        sg->name[i] = nameWord.TabWord[i];
+    }
+    sg->name[limit] = '\0';
 }
 
-void addSubGroddit(SubGrodditList *list, char *name) {
-    if (!isSubGrodditNameUnique(*list, name)) {
-        printf("SubGroddit with name '%s' already exists!\n", name);
-        return;
+boolean IsValidSubGrodditName(Word nameWord) {
+    if (nameWord.Length < 3) {
+        return false;
+    }
+    if (nameWord.TabWord[0] != 'r') {
+        return false;
+    }
+    if (nameWord.TabWord[1] != '/') {
+        return false;
     }
 
-    SubGrodditAddress new_node = (SubGrodditAddress)malloc(sizeof(SubGrodditNode));
-    if (new_node == NULL) {
-        return;
-    }
-
-    generateSubGrodditId(list, new_node->data.id);
-    strcpy(new_node->data.name, name);  
-
-    new_node->next = list->head;  
-    list->head = new_node;        
-    list->length++;               
+    return true;
 }
 
-SubGrodditAddress findSubGrodditByName(SubGrodditList list, char *name) {
-    SubGrodditAddress p = list.head;
-
-    while (p != NULL) {
-        if (strcmp(p->data.name, name) == 0) {
-            return p;  
-        }
-        p = p->next;
-    }
-
-    return NULL;  
+void PrintSubGroddit(SubGroddit sg) {
+    printf("SubGroddit ID   : %s\n", sg.id);
+    printf("SubGroddit Name : %s\n", sg.name);
 }
