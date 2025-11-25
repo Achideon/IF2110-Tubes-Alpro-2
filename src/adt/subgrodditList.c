@@ -9,26 +9,26 @@ boolean IsSubGrodditListEmpty(SubGrodditAddress L) {
     return (L == NULL);
 }
 
-SubGrodditAddress NewSubGrodditNode(SubGroddit name) {
+SubGrodditAddress NewSubGrodditNode(SubGroddit val) {
     SubGrodditAddress P = (SubGrodditAddress) malloc(sizeof(SubGrodditNode));
     if (P != NULL) {
-        P->data = name;   
-        P->next = NULL;
+        INFO(P) = val;
+        NEXT(P) = NULL;
     }
     return P;
 }
 
-SubGrodditAddress InsertLastSubGroddit(SubGrodditAddress *L, SubGroddit name) {
-    SubGrodditAddress P = NewSubGrodditNode(name);
+SubGrodditAddress InsertLastSubGroddit(SubGrodditAddress *L, SubGroddit val) {
+    SubGrodditAddress P = NewSubGrodditNode(val);
     if (P != NULL) {
         if (IsSubGrodditListEmpty(*L)) {
             *L = P;
         } else {
             SubGrodditAddress curr = *L;
-            while (curr->next != NULL) {
-                curr = curr->next;
+            while (NEXT(curr) != NULL) {
+                curr = NEXT(curr);
             }
-            curr->next = P;
+            NEXT(curr) = P;
         }
     }
     return P;
@@ -57,10 +57,10 @@ boolean isSubGrodditNameUnique(SubGrodditList list, Word name) {
     SubGrodditAddress p = list.head;
 
     while (p != NULL) {
-        if (IsSameWord(name, p->data.name)) {
+        if (IsSameWord(name, INFO(p).name)) {
             return false;
         }
-        p = p->next;
+        p = NEXT(p);
     }
 
     return true;
@@ -78,10 +78,10 @@ void addSubGroddit(SubGrodditList *list, Word name) {
     char idBuf[MAX_SUBGRODDIT_ID_LEN];
     generateSubGrodditId(list, idBuf);
 
-    SubGroddit name1;
-    CreateSubGrodditFromWord(&name1, idBuf, name);
+    SubGroddit val;
+    CreateSubGrodditFromWord(&val, idBuf, name);
 
-    if (InsertLastSubGroddit(&(list->head), name1) != NULL) {
+    if (InsertLastSubGroddit(&(list->head), val) != NULL) {
         list->length++;
     }
 }
@@ -90,10 +90,10 @@ SubGrodditAddress findSubGrodditByName(SubGrodditList list, Word name) {
     SubGrodditAddress p = list.head;
 
     while (p != NULL) {
-        if (IsSameWord(name, p->data.name)) {
+        if (IsSameWord(name, INFO(p).name)) {
             return p;
         }
-        p = p->next;
+        p = NEXT(p);
     }
 
     return NULL;
