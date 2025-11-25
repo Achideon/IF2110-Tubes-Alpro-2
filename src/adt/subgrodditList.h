@@ -10,7 +10,7 @@
 typedef struct tSubGrodditNode *SubGrodditAddress;
 
 typedef struct tSubGrodditNode {
-    SubGroddit data;
+    SubGroddit info;
     SubGrodditAddress next;
 } SubGrodditNode;
 
@@ -19,20 +19,31 @@ typedef struct {
     int length;
 } SubGrodditList;
 
-// Inisiasi list subGroddit dan membuat list kosong dengan head = NULL dan length = 0 
+#define INFO(P)   (P)->info
+#define NEXT(P)   (P)->next
+
+// inisiasi list subGroddit 
 void createSubGrodditList(SubGrodditList *list);
 
-// Menghasilkan ID untuk SubGroddit baru berdasarkan length list.
+// validasi apakah list kosong
+boolean IsSubGrodditListEmpty(SubGrodditAddress L);
+
+// alokasi node baru berisi val
+SubGrodditAddress NewSubGrodditNode(SubGroddit val);
+
+// menambahkan val di akhir list L 
+SubGrodditAddress InsertLastSubGroddit(SubGrodditAddress *L, SubGroddit val);
+
+// menghasilkan id untuk SubGroddit baru berdasarkan length 
 void generateSubGrodditId(SubGrodditList *list, char *output);
 
-// Menghasilkan true jika name masih belum ada di list untuk setiap data.name pada list, false jika sudah ada. 
+// menghasilkan true jika name masih belum ada di list 
 boolean isSubGrodditNameUnique(SubGrodditList list, Word name);
 
-// Menambahkan subGroddit baru dengan nama name ke list list.
+// menambahkan subGroddit baru dengan nama name di akhir list
+void addSubGroddit(SubGrodditList *list, Word name);
 
-void addSubGrodditToLast(SubGrodditList *list, Word name);
-
-// Mencari subGroddit yang memiliki nama name (word).
+// mencari subGroddit yang memiliki name
 SubGrodditAddress findSubGrodditByName(SubGrodditList list, Word name);
 
 #endif

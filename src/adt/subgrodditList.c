@@ -1,19 +1,37 @@
 #include "subgrodditList.h"
 
-
-static void CopyCString(char *dest, char *src, int maxLen) {
-    int i = 0;
-    while (src[i] != '\0' && i < maxLen - 1) {
-        dest[i] = src[i];
-        i++;
-    }
-    dest[i] = '\0';
-}
-
-
 void createSubGrodditList(SubGrodditList *list) {
     list->head = NULL;
     list->length = 0;
+}
+
+boolean IsSubGrodditListEmpty(SubGrodditAddress L) {
+    return (L == NULL);
+}
+
+SubGrodditAddress NewSubGrodditNode(SubGroddit val) {
+    SubGrodditAddress P = (SubGrodditAddress) malloc(sizeof(SubGrodditNode));
+    if (P != NULL) {
+        INFO(P) = val;
+        NEXT(P) = NULL;
+    }
+    return P;
+}
+
+SubGrodditAddress InsertLastSubGroddit(SubGrodditAddress *L, SubGroddit val) {
+    SubGrodditAddress P = NewSubGrodditNode(val);
+    if (P != NULL) {
+        if (IsSubGrodditListEmpty(*L)) {
+            *L = P;
+        } else {
+            SubGrodditAddress curr = *L;
+            while (NEXT(curr) != NULL) {
+                curr = NEXT(curr);
+            }
+            NEXT(curr) = P;
+        }
+    }
+    return P;
 }
 
 void generateSubGrodditId(SubGrodditList *list, char *output) {
@@ -39,16 +57,16 @@ boolean isSubGrodditNameUnique(SubGrodditList list, Word name) {
     SubGrodditAddress p = list.head;
 
     while (p != NULL) {
-        if (IsSameWord(name, p->data.name)) {
+        if (IsSameWord(name, INFO(p).name)) {
             return false;
         }
-        p = p->next;
+        p = NEXT(p);
     }
 
     return true;
 }
 
-void addSubGrodditToLast(SubGrodditList *list, Word name) {
+void addSubGroddit(SubGrodditList *list, Word name) {
     if (!IsValidSubGrodditName(name)) {
         return;
     }
@@ -57,39 +75,25 @@ void addSubGrodditToLast(SubGrodditList *list, Word name) {
         return;
     }
 
-    SubGrodditAddress new_node = (SubGrodditAddress) malloc(sizeof(SubGrodditNode));
-    if (new_node == NULL) {
-        return;  
-    }
-
     char idBuf[MAX_SUBGRODDIT_ID_LEN];
     generateSubGrodditId(list, idBuf);
 
-    CreateSubGrodditFromWord(&new_node->data, idBuf, name);
-    new_node->next = NULL;
+    SubGroddit val;
+    CreateSubGrodditFromWord(&val, idBuf, name);
 
-    if (list->head == NULL) {
-        list->head = new_node;
-    } else {
-        SubGrodditAddress p = list->head;
-        while (p->next != NULL) {
-            p = p->next;
-        }
-        p->next = new_node;
+    if (InsertLastSubGroddit(&(list->head), val) != NULL) {
+        list->length++;
     }
-
-    list->length++;
 }
-
 
 SubGrodditAddress findSubGrodditByName(SubGrodditList list, Word name) {
     SubGrodditAddress p = list.head;
 
     while (p != NULL) {
-        if (IsSameWord(name, p->data.name)) {
+        if (IsSameWord(name, INFO(p).name)) {
             return p;
         }
-        p = p->next;
+        p = NEXT(p);
     }
 
     return NULL;
