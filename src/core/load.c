@@ -8,7 +8,7 @@
 #include "load.h"
 #include "../adt/user.h"
 #include "../adt/postlist.h"
-#include "../adt/subgroddit.h"
+#include "../adt/subgrodditlist.h"
  
 
 int isDirectoryExist(const char *path) {
@@ -43,7 +43,7 @@ void loadData(){
     
     loadUser(user_path);
     loadPost(post_path);
-    // loadSubgroddit(sub_path);
+    loadSubgroddit(sub_path);
 }
 
 void loadUser(char* full_path){
@@ -64,7 +64,6 @@ void loadUser(char* full_path){
 
    
     while (!EndWordFile) {
-        printf("%s", currentWord);
         WordToString(currentWord, newUser.userID);
         ADVWORDFILE();
 
@@ -170,8 +169,17 @@ void loadPost(char* full_path){
 void loadSubgroddit(char* full_path){
     SubGroddit newSubgroddit; 
     
-    char id[8]; 
-    char name[NMax];
+    if (subgroddits == NULL) {
+        subgroddits = (SubGrodditList *) malloc(sizeof(SubGrodditList));
+        if (subgroddits == NULL) {
+            printf("Error: Gagal alokasi memori untuk SubGrodditList.\n");
+            return;
+        }
+        createSubGrodditList(subgroddits); 
+    }
+    
+    char id[MAX_SUBGRODDIT_ID_LEN]; 
+    char name[MAX_SUBGRODDIT_NAME_LEN];
     
     STARTWORDFILE(full_path);
     
@@ -188,18 +196,32 @@ void loadSubgroddit(char* full_path){
 
     int subCount = 0;
     while (!EndWordFile) {
-        WordToString(currentWord, newSubgroddit.id);
+        WordToString(currentWord, id);
         ADVWORDFILE();
 
-        WordToString(currentWord, newSubgroddit.name);
+        WordToString(currentWord, name);
         ADVWORDFILE();
 
-        InsertLastSubgroddit((SubGrodditAddress *)&subgroddits, newSubgroddit); 
-        subCount++;
+        CreateSubGroddit(&newSubgroddit, id, name); 
+
+        if (InsertLastSubGroddit(&(subgroddits->head), newSubgroddit) != NULL) {
+            subgroddits->length++;
+            subCount++;
+        }
     }
-    printf("DEBUG: Berhasil memuat %d subgroddit dari %s\n", subCount, full_path);
-
-}
+    
+//     printf("DEBUG: Berhasil memuat %d subgroddit dari %s\n", subgroddits->length, full_path);
+    
+//     SubGrodditAddress p = subgroddits->head;
+//     for (int i = 0; i < subCount; i++)
+//     {
+//         if (p != NULL) {
+//             printf("ID      : %s\n", INFO(p).id);
+//             printf("Nama    : %s\n", INFO(p).name);
+//             p = NEXT(p);
+//         }
+//     } 
+// }
 
 // int main(){
 //     loadData();

@@ -3,7 +3,7 @@
 
 #include "../adt/postlist.h"
 #include "../adt/user.h"
-#include "../adt/subgroddit.h"
+#include "../adt/subgrodditlist.h"
 
 extern ListUser *users;
 extern PostAddress posts;
