@@ -4,6 +4,9 @@
         "postlist.h": "c",
         "user.h": "c",
         "boolean.h": "c",
-        "time.h": "c"
+        "time.h": "c",
+        "post.h": "c",
+        "stat.h": "c",
+        "subgroddit.h": "c"
     }
 }

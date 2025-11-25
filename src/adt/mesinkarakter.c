@@ -47,9 +47,10 @@ void STARTFILE(char *filename)
     EOP = false;
 
     if (pita == NULL) {
-        currentChar = MARKFILE;
-        EOP = true;
-        return;
+       fprintf(stderr, "ERROR: Gagal membuka file data di path: %s\n", filename);
+       currentChar = MARKFILE;
+       EOP = true;
+       return;
     }
 
     ADVFILE(); 

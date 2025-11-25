@@ -2,7 +2,9 @@
 #include "core/load.h"
 #include "adt/mesinkata.h"
 
-UserAddress users = NULL;
+ListUser *users = NULL;
+PostAddress posts = NULL;
+SubGrodditList *subgroddits = NULL;
 
 int main() {
     

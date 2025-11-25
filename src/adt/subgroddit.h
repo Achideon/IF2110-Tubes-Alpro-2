@@ -7,7 +7,7 @@
 #include "boolean.h"
 
 typedef struct {
-    int id;
+    char id[12];
     char name[256];
 } SubGroddit;
 

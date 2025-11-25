@@ -111,8 +111,8 @@ void printUserList(UserAddress L) {
 
         strftime(time_buffer, sizeof(time_buffer), "%Y-%m-%d %H:%M:%S", tm_info);
 
-        printf("USER %03d: Username: %s | Karma: %d | Dibuat: %s | ID Node: %d\n", 
-               count + 1, INFO(P).username, INFO(P).karma, time_buffer, ID(P));
+        printf("ID: %s| Username: %s | Karma: %d | Dibuat: %s | ID Node: %d\n", 
+               INFO(P).userID, INFO(P).username, INFO(P).karma, time_buffer, ID(P));
         P = NEXT(P);
         count++;
     }

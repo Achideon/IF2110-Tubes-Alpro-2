@@ -102,6 +102,7 @@ void IgnoreDelimitersFile()
         ADVFILE();
     }
 }
+
 void CopyWordFile()
 {
     currentWord.Length = 0;
