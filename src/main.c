@@ -5,6 +5,7 @@
 ListUser *users = NULL;
 PostAddress posts = NULL;
 SubGrodditList *subgroddits = NULL;
+VoteList *votes = NULL;
 
 int main() {
     

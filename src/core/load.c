@@ -9,6 +9,8 @@
 #include "../adt/user.h"
 #include "../adt/postlist.h"
 #include "../adt/subgrodditlist.h"
+#include "../adt/voting.h"
+#include "../utils/string.h"
  
 
 int isDirectoryExist(const char *path) {
@@ -26,6 +28,7 @@ void loadData(){
     char user_path[NMax * 2];
     char post_path[NMax * 2];
     char sub_path[NMax * 2];
+    char vote_path[NMax * 2];
     char full_path[NMax * 2];
 
     WordToString(currentWord, dir_path);
@@ -40,10 +43,12 @@ void loadData(){
     sprintf(user_path, "./%s/user.csv", dir_path);
     sprintf(post_path, "./%s/post.csv", dir_path);
     sprintf(sub_path, "./%s/subgroddit.csv", dir_path);
+    sprintf(vote_path, "./%s/voting.csv", dir_path);
     
     loadUser(user_path);
     loadPost(post_path);
     loadSubgroddit(sub_path);
+    loadVoting(vote_path);
 }
 
 void loadUser(char* full_path){
@@ -209,19 +214,142 @@ void loadSubgroddit(char* full_path){
             subCount++;
         }
     }
+
+    // printf("DEBUG: Berhasil memuat %d subgroddit dari %s\n", subgroddits->length, full_path);
     
-//     printf("DEBUG: Berhasil memuat %d subgroddit dari %s\n", subgroddits->length, full_path);
+    // SubGrodditAddress p = subgroddits->head;
+    // for (int i = 0; i < subCount; i++)
+    // {
+    //     if (p != NULL) {
+    //         printf("ID      : %s\n", INFO(p).id);
+    //         printf("Nama    : %s\n\n", INFO(p).name);
+    //         p = NEXT(p);
+    //     }
+    // } 
+}
+
+void loadVoting(char* full_path){
+    if (votes == NULL)
+    {
+        votes = (VoteList *)malloc(sizeof(VoteList));
+        if (votes == NULL)
+        {
+            printf("Error: Gagal alokasi memori untuk VoteList.\n");
+            return;
+        }
+        createVoteList(votes);
+    }
+
+    char user_id[8];
+    char target_type_str[10]; 
+    char target_id[8];
+    char vote_type_str[10];
+
+    STARTWORDFILE(full_path);
+
+    if (EndWordFile)
+    {
+        printf("Peringatan: File voting tidak dapat dibaca atau kosong. Skip loading voting.\n");
+        return;
+    }
+
+    for (int i = 0; i < 4; i++)
+    {
+        if (!EndWordFile)
+        {
+            ADVWORDFILE();
+        }
+    }
+
+    int voteCount = 0;
+    while (!EndWordFile)
+    {
+        WordToString(currentWord, user_id);
+        ADVWORDFILE();
+
+        WordToString(currentWord, target_type_str);
+        ADVWORDFILE();
+
+        WordToString(currentWord, target_id);
+        ADVWORDFILE();
+
+        WordToString(currentWord, vote_type_str);
+        ADVWORDFILE(); 
+
+        TargetType ttype;
+        if (isStringSame(target_type_str, "POST"))
+        {
+            ttype = POST;
+        }
+        else if (isStringSame(target_type_str, "COMMENT"))
+        {
+            ttype = COMMENT;
+        }
+        else
+        {
+            printf("Peringatan: TargetType tidak valid (%s). Menggunakan default POST.\n", target_type_str);
+            ttype = POST; 
+        }
+
+        VoteType vtype;
+        if (isStringSame(vote_type_str, "UPVOTE"))
+        {
+            vtype = UPVOTE;
+        }
+        else if (isStringSame(vote_type_str, "DOWNVOTE"))
+        {
+            vtype = DOWNVOTE;
+        }
+        else
+        {
+            printf("Peringatan: VoteType tidak valid (%s). Menggunakan default UPVOTE.\n", vote_type_str);
+            vtype = UPVOTE;
+        }
+
+        VoteNode *newV = newVote(user_id, ttype, target_id, vtype);
+
+        if (newV != NULL)
+        {
+            insertLastVote(votes, newV); 
+            voteCount++;
+        }
+        else
+        {
+            printf("Error: Gagal membuat VoteNode baru (alokasi memori).\n");
+        }
+    }
+
+    printf("DEBUG: Berhasil memuat %d vote dari %s.\n", voteCount, full_path);
     
-//     SubGrodditAddress p = subgroddits->head;
-//     for (int i = 0; i < subCount; i++)
-//     {
-//         if (p != NULL) {
-//             printf("ID      : %s\n", INFO(p).id);
-//             printf("Nama    : %s\n", INFO(p).name);
-//             p = NEXT(p);
-//         }
-//     } 
-// }
+    
+    if (votes == NULL || isVoteListEmpty(*votes)) {
+        printf("DEBUG_VOTE_PRINT: VoteList kosong atau gagal dimuat.\n");
+        return;
+    }
+    
+    AddressVote temp = votes->head; 
+    int print_idx = 1;
+    
+    printf("\n--- DEBUG: Hasil Pemuatan Voting ---\n");
+    while (temp != NULL)
+    {
+        VoteNode *v = temp->info;
+
+        const char *target_type_str_dbg = (v->target_type == POST) ? "POST" : "COMMENT";
+        const char *vote_type_str_dbg = (v->vote_type == UPVOTE) ? "UPVOTE" : "DOWNVOTE";
+        
+        printf("Record [%d]   :\n", print_idx);
+        printf("User ID       : %s\n", v->user_id);
+        printf("Target Type   : %s\n", target_type_str_dbg);
+        printf("Target ID     : %s\n", v->target_id);
+        printf("Vote Type     : %s\n", vote_type_str_dbg); 
+        
+        temp = temp->next; 
+        print_idx++;
+    }
+    printf("--- Akhir Hasil Pemuatan Voting ---\n");
+    // END DEBUGGING SECTION
+}
 
 // int main(){
 //     loadData();
