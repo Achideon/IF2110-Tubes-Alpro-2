@@ -1,4 +1,5 @@
 #include "postlist.h"
+#include "../utils/string.h"
 
 void CreatePostList(PostAddress *L) {
     *L = NULL;
@@ -7,8 +8,8 @@ void CreatePostList(PostAddress *L) {
 PostAddress NewPostNode(Post val) {
     PostAddress P = (PostAddress) malloc(sizeof(PostNode));
     if (P != NULL) {
-        INFO(P) = val;
-        NEXT(P) = NULL;
+        PL_INFO(P) = val;
+        PL_NEXT(P) = NULL;
     }
     return P;
 }
@@ -24,10 +25,10 @@ PostAddress InsertLastPost(PostAddress *L, Post val) {
             *L = P;
         } else {
             PostAddress curr = *L;
-            while (NEXT(curr) != NULL) {
-                curr = NEXT(curr);
+            while (PL_NEXT(curr) != NULL) {
+                curr = PL_NEXT(curr);
             }
-            NEXT(curr) = P;
+            PL_NEXT(curr) = P;
         }
     }
     return P;
@@ -36,10 +37,10 @@ PostAddress InsertLastPost(PostAddress *L, Post val) {
 PostAddress SearchPostByID(PostAddress L, char *post_id) {
     PostAddress curr = L;
     while (curr != NULL) {
-        if (strcmp(curr->info.id, post_id) == 0) {
+        if (isStringSame(curr->info.id, post_id) == 0) {
             return curr;
         }
-        curr = NEXT(curr);
+        curr = PL_NEXT(curr);
     }
     return NULL;
 }
@@ -51,19 +52,19 @@ boolean DeletePostByID(PostAddress *L, char *post_id) {
     PostAddress prev = NULL;
 
     /* kasus delete first */
-    if (strcmp(curr->info.id, post_id) == 0) {
-        *L = NEXT(curr);
+    if (isStringSame(curr->info.id, post_id) == 0) {
+        *L = PL_NEXT(curr);
         free(curr);
         return true;
     }
     
-    while (curr != NULL && strcmp(curr->info.id, post_id) != 0) {
+    while (curr != NULL && isStringSame(curr->info.id, post_id) != 0) {
         prev = curr;
-        curr = NEXT(curr);
+        curr = PL_NEXT(curr);
     }
 
     if (curr == NULL) return false; 
-    NEXT(prev) = NEXT(curr);
+    PL_NEXT(prev) = PL_NEXT(curr);
     free(curr);
     return true;
 }

@@ -14,7 +14,7 @@
 
 /* Definisi struct user */
 typedef struct {
-    char userID[8]; /* formatnya 'USERXXX', bisa diubah jadi integer XXX */
+    char userID[8]; /* formatnya 'USERXXX\0', bisa diubah jadi integer XXX */
     char username[MAX_USERNAME_LENGTH];
     char password[MAX_PASSWORD_LENGTH];
     int karma;
@@ -30,20 +30,22 @@ typedef struct node
     int ID;
 } ListUser;
 
-#define ID(u) (u).user_id
+#define USERID(u) (u).user_id
 #define USERNAME(u) (u).username
 #define PASSWORD(u) (u).password
 #define KARMA(u) (u).karma
 #define DATE(u) (u).created_at
 
-#define INFO(l) (l)->info
-#define NEXT(l) (l)->next
-#define ID(l) (l)->ID
+#define UL_INFO(l) (l)->info
+#define UL_NEXT(l) (l)->next
+#define UL_ID(l) (l)->ID
+
+extern char loginID[8];
 
 /* ------------ LINKED LIST ------------ */
 // I.S. Linked list sembarang
 // F.S. Terbentuk Linked List kosong
-void createLinkedList (UserAddress *L);
+void createLinkedList (ListUser *L);
 
 // Membuat sebuah node baru bernilai val
 UserAddress newUserNode(User val);
@@ -51,7 +53,7 @@ UserAddress newUserNode(User val);
 /*Menghasilkan true jika L kosong dan false jika tidak kosong*/
 boolean isUserListEmpty (UserAddress L);
 
-UserAddress insertLastUser(UserAddress *L, User val);
+UserAddress insertLastUser(ListUser *L, User val);
 
 /* ------------ USER ADT ------------*/
 // I.S. user dengan data sembarang 
@@ -71,6 +73,11 @@ boolean isValidPassword(ListUser l, Word password, char *userID);
 
 // Mengecek apakah Username yang akan diregister unik
 boolean isUniqueUser(ListUser l, Word username);
+
+// Mengecek apakah user sudah login
+boolean isUserLoggedIn();
+
+User getUserByID(ListUser l, char* userID);
 
 void printUserList(UserAddress L);
 #endif

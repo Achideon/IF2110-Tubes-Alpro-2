@@ -15,7 +15,7 @@ extern boolean EndWord;
 extern Word currentWord;
 
 
-void loadData();
+int loadData();
 void loadUser(char* dir_path);
 void loadPost(char* dir_path);
 void loadSubgroddit(char* dir_path);
