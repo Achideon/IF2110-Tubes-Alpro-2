@@ -20,7 +20,7 @@ void registerUser(ListUser *l){
         return;
     }
     Word username = currentWord;
-    if(isUniqueUser(*l, username)){
+    if(!isUniqueUser(*l, username)){
         printf("Maaf, username ");
         PrintWord(username);
         printf(" sudah terdaftar :(\nSilahkan pilih username lain.\n");
@@ -37,7 +37,7 @@ void registerUser(ListUser *l){
     printf("Akun dengan username ");
     PrintWord(username);
     printf(" berhasil didaftarkan! Silahkan gunakan perintah LOGIN untuk mengakses fitur-fitur Groddit");
-    addNewUser(l, username, password);
+    addNewUser(&l, username, password);
 }
 
 void login(ListUser l){

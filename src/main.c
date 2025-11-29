@@ -58,6 +58,9 @@ int main() {
         else if(IsSameWord(command, "QUIT\0")){
             printf("Quitting the program...\n");
             running = false;
+        }else if(IsSameWord(command, "SAVE\0")){
+            saveData();
+            printf("Data berhasil disimpan!\n");
         }
         // ERROR-HANDLING
         else{

@@ -53,7 +53,7 @@ UserAddress newUserNode(User val);
 /*Menghasilkan true jika L kosong dan false jika tidak kosong*/
 boolean isUserListEmpty (UserAddress L);
 
-UserAddress insertLastUser(ListUser *L, User val);
+UserAddress insertLastUser(ListUser **L, User val);
 
 /* ------------ USER ADT ------------*/
 // I.S. user dengan data sembarang 
@@ -62,7 +62,7 @@ void createUser(User *user);
 
 // I.S. l harus terdefinisi, dan username unik
 // F.S. Mengeluarkan l di mana pengguna telah membuat akun baru
-void addNewUser(ListUser *l, Word username, Word password);
+void addNewUser(ListUser **l, Word username, Word password);
 
 // Mengecek apakah masukan Username dari pengguna ada di database
 // Jika terdapat username yang sesuai, mengembalikan true dan userID dari user tersebut melalui parameter userID
