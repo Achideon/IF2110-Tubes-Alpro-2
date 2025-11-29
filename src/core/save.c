@@ -18,7 +18,7 @@ void saveUser(char* dir_path){
         printf("Gagal membuka file %s untuk menulis.\n", full_path);
         return;
     }
-    fprintf(f, "id,username,password,karma,created_at\n");
+    fprintf(f, "user_id,username,password,karma,created_at\n");
     UserAddress p = users;
     char time_buffer[25];
     struct tm *tm_info;
@@ -29,7 +29,7 @@ void saveUser(char* dir_path){
         else
             snprintf(time_buffer, sizeof(time_buffer), "1970-01-01 00:00:00");
 
-        fprintf(f, "\"%s\",\"%s\",\"%s\",%d,\"%s\"\n",
+        fprintf(f, "%s,%s,%s,%d,%s\n",
                 UL_INFO(p).userID,
                 UL_INFO(p).username,
                 UL_INFO(p).password,
@@ -49,24 +49,24 @@ void savePost(char* dir_path){
         printf("Gagal membuka file %s untuk menulis.\n", full_path);
         return;
     }
-    fprintf(f, "id,sub_id,author_id,title,content,created_at,upvotes,downvotes\n");
+    fprintf(f, "post_id,subgroddit_id,author_id,title,content,created_at,upvotes,downvotes\n");
     PostAddress p = posts;
-    char time_buffer[25];
-    struct tm *tm_info;
+    char timeBuffer[25];
+    struct tm *tmInfo;
     while (p != NULL) {
-        tm_info = localtime(&PL_INFO(p).created_at);
-        if (tm_info != NULL)
-            strftime(time_buffer, sizeof(time_buffer), "%Y-%m-%d %H:%M:%S", tm_info);
-        else
-            snprintf(time_buffer, sizeof(time_buffer), "1970-01-01 00:00:00");
-
-        fprintf(f, "\"%s\",\"%s\",\"%s\",\"%s\",\"%s\",\"%s\",%d,%d\n",
+        tmInfo = localtime(&PL_INFO(p).created_at);
+        if (tmInfo != NULL)
+            strftime(timeBuffer, sizeof(timeBuffer), "%Y-%m-%d %H:%M:%S", tmInfo);
+        else    
+            snprintf(timeBuffer, sizeof(timeBuffer), "1970-01-01 00:00:00");
+        
+        fprintf(f, "%s,%s,%s,%s,%s,%s,%d,%d\n",
                 PL_INFO(p).id,
                 PL_INFO(p).sub_id,
                 PL_INFO(p).author_id,
                 PL_INFO(p).title,
                 PL_INFO(p).content,
-                time_buffer,
+                timeBuffer,
                 PL_INFO(p).upvotes,
                 PL_INFO(p).downvotes);
         p = PL_NEXT(p);
@@ -83,10 +83,10 @@ void saveSubgroddit(char* dir_path){
         printf("Gagal membuka file %s untuk menulis.\n", full_path);
         return;
     }
-    fprintf(f, "id,name\n");
+    fprintf(f, "subgroddit_id,name\n");
     SubGrodditAddress p = subgroddits->head;
     while (p != NULL) {
-        fprintf(f, "\"%s\",\"%s\"\n", SL_INFO(p).id, SL_INFO(p).name);
+        fprintf(f, "%s,%s\n", SL_INFO(p).id, SL_INFO(p).name);
         p = SL_NEXT(p);
     }
     fclose(f);
@@ -104,7 +104,7 @@ void saveVoting(char* dir_path){
     fprintf(f, "user_id,target_type,target_id,vote_type\n");
     AddressVote p = votes->head;
     while (p != NULL) {
-        fprintf(f, "\"%s\",\"%s\",\"%s\",\"%s\"\n",
+        fprintf(f, "%s,%s,%s,%s\n",
                 p->info->user_id,
                 (p->info->target_type == POST) ? "POST" : "COMMENT",
                 p->info->target_id,

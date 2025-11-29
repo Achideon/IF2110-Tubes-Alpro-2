@@ -60,7 +60,7 @@ void ADVFILE()
    int c = fgetc(pita2);
    EOP = (currentChar == MARKFILE);
    if (c == MARKFILE) {
-      printf("DEBUG: mencapai EOF pada file: %d\n", c);
+      // printf("DEBUG: mencapai EOF pada file: %d\n", c);
       currentChar = MARKFILE;  
       EOP = true;
       fclose(pita2);
