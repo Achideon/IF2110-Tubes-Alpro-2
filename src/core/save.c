@@ -2,7 +2,7 @@
 #include <time.h>
 #include <sys/stat.h>
 #include <sys/types.h>
-
+#include <string.h>
 #include "save.h"
 #include "../utils/helper.h"
 #include "../adt/mesinkata.h"
@@ -23,19 +23,19 @@ void saveUser(char* dir_path){
     char time_buffer[25];
     struct tm *tm_info;
     while (p != NULL) {
-        tm_info = localtime(&INFO(p).created_at);
+        tm_info = localtime(&UL_INFO(p).created_at);
         if (tm_info != NULL)
             strftime(time_buffer, sizeof(time_buffer), "%Y-%m-%d %H:%M:%S", tm_info);
         else
-            strncpy(time_buffer, "1970-01-01 00:00:00", sizeof(time_buffer));
+            snprintf(time_buffer, sizeof(time_buffer), "1970-01-01 00:00:00");
 
         fprintf(f, "\"%s\",\"%s\",\"%s\",%d,\"%s\"\n",
-                INFO(p).userID,
-                INFO(p).username,
-                INFO(p).password,
-                INFO(p).karma,
+                UL_INFO(p).userID,
+                UL_INFO(p).username,
+                UL_INFO(p).password,
+                UL_INFO(p).karma,
                 time_buffer);
-        p = NEXT(p);
+        p = UL_NEXT(p);
     }
     fclose(f);
 }
@@ -54,22 +54,22 @@ void savePost(char* dir_path){
     char time_buffer[25];
     struct tm *tm_info;
     while (p != NULL) {
-        tm_info = localtime(&INFO(p).created_at);
+        tm_info = localtime(&PL_INFO(p).created_at);
         if (tm_info != NULL)
             strftime(time_buffer, sizeof(time_buffer), "%Y-%m-%d %H:%M:%S", tm_info);
         else
-            strncpy(time_buffer, "1970-01-01 00:00:00", sizeof(time_buffer));
+            snprintf(time_buffer, sizeof(time_buffer), "1970-01-01 00:00:00");
 
         fprintf(f, "\"%s\",\"%s\",\"%s\",\"%s\",\"%s\",\"%s\",%d,%d\n",
-                INFO(p).id,
-                INFO(p).sub_id,
-                INFO(p).author_id,
-                INFO(p).title,
-                INFO(p).content,
+                PL_INFO(p).id,
+                PL_INFO(p).sub_id,
+                PL_INFO(p).author_id,
+                PL_INFO(p).title,
+                PL_INFO(p).content,
                 time_buffer,
-                INFO(p).upvotes,
-                INFO(p).downvotes);
-        p = NEXT(p);
+                PL_INFO(p).upvotes,
+                PL_INFO(p).downvotes);
+        p = PL_NEXT(p);
     }
     fclose(f);
 }
@@ -86,8 +86,8 @@ void saveSubgroddit(char* dir_path){
     fprintf(f, "id,name\n");
     SubGrodditAddress p = subgroddits->head;
     while (p != NULL) {
-        fprintf(f, "\"%s\",\"%s\"\n", INFO(p).id, INFO(p).name);
-        p = NEXT(p);
+        fprintf(f, "\"%s\",\"%s\"\n", SL_INFO(p).id, SL_INFO(p).name);
+        p = SL_NEXT(p);
     }
     fclose(f);
 }
