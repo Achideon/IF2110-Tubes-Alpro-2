@@ -1,4 +1,5 @@
 #include "post.h"
+#include "../utils/string.h"
 
 void CreatePost(
     Post *p,
@@ -8,11 +9,11 @@ void CreatePost(
     char *title,
     char *content
 ) {
-    strcpy(p->id, post_id);
-    strcpy(p->sub_id, sub_id);
-    strcpy(p->author_id, author_id);
-    strcpy(p->title, title);
-    strcpy(p->content, content);
+    copyString(p->id, post_id);
+    copyString(p->sub_id, sub_id);
+    copyString(p->author_id, author_id);
+    copyString(p->title, title);
+    copyString(p->content, content);
 
     p->created_at = time(NULL);
     p->upvotes = 0;

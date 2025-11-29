@@ -21,9 +21,10 @@ int isDirectoryExist(const char *path) {
     return 0; 
 }
 
-void loadData(){
+int loadData(){
     printf("Masukkan nama folder penyimpanan: ");
     STARTWORD();
+    char file_name[NMax];
     char dir_path[NMax];
     char user_path[NMax * 2];
     char post_path[NMax * 2];
@@ -31,13 +32,15 @@ void loadData(){
     char vote_path[NMax * 2];
     char full_path[NMax * 2];
 
-    WordToString(currentWord, dir_path);
+    WordToString(currentWord, file_name);
+    // snprintf(dir_path, NMax+6, "../data/%s", file_name); // buat debugging
+    snprintf(dir_path, NMax+6, "data/%s", file_name); // buat run di root
 
     if (!isDirectoryExist(dir_path)) {
         printf("\n");
         printf("Folder '%s' tidak ditemukan atau bukan direktori yang valid!\n", dir_path);
         printf("Proses loading dibatalkan.\n");
-        return; 
+        return 0; 
     }
 
     sprintf(user_path, "./%s/user.csv", dir_path);
@@ -49,6 +52,8 @@ void loadData(){
     loadPost(post_path);
     loadSubgroddit(sub_path);
     loadVoting(vote_path);
+    printf("Proses loading berhasil!\n");
+    return 1;
 }
 
 void loadUser(char* full_path){
@@ -90,7 +95,7 @@ void loadUser(char* full_path){
 
         ADVWORDFILE();
 
-        insertLastUser(&users, newUser); 
+        insertLastUser(users, newUser); 
     }
 
     printUserList(users);

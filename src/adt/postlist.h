@@ -13,8 +13,8 @@ typedef struct PostNode {
     PostAddress next;
 } PostNode;
 
-#define INFO(P)   (P)->info
-#define NEXT(P)   (P)->next
+#define PL_INFO(P)   (P)->info
+#define PL_NEXT(P)   (P)->next
 
 /* Membuat list kosong */
 void CreatePostList(PostAddress *L);

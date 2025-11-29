@@ -1,7 +1,8 @@
 #include "voting.h"
 #include <stdlib.h>
-#include <string.h>
 #include <stdio.h>
+
+#include "../utils/string.h"
 
 VoteNode *newVote(const char *user_id,
                   TargetType type,
@@ -11,9 +12,9 @@ VoteNode *newVote(const char *user_id,
     VoteNode *v = (VoteNode *)malloc(sizeof(VoteNode));
     if (v != NULL)
     {
-        strcpy(v->user_id, user_id);
+        copyString(v->user_id, user_id);
         v->target_type = type;
-        strcpy(v->target_id, target_id);
+        copyString(v->target_id, target_id);
         v->vote_type = vote;
     }
     return v;
@@ -178,9 +179,9 @@ VoteNode *findVote(VoteList l,
     while (p != NULL)
     {
         VoteNode *v = p->info;
-        if (strcmp(v->user_id, user_id) == 0 &&
+        if (isStringSame(v->user_id, user_id) == 0 &&
             v->target_type == ttype &&
-            strcmp(v->target_id, target_id) == 0)
+            isStringSame(v->target_id, target_id) == 0)
         {
             return v;
         }
@@ -206,9 +207,9 @@ void deleteVoteByParameters(VoteList *l,
     while (p != NULL)
     {
         VoteNode *v = p->info;
-        if (strcmp(v->user_id, user_id) == 0 &&
+        if (isStringSame(v->user_id, user_id) == 0 &&
             v->target_type == ttype &&
-            strcmp(v->target_id, target_id) == 0)
+            isStringSame(v->target_id, target_id) == 0)
         {
             VoteNode *removed;
             deleteAtVote(l, index, &removed);

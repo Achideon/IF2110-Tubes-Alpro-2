@@ -7,10 +7,12 @@
 
 #include "../adt/user.h"
 
-void registerUser(ListUser *l, char *currentID);
+extern char loginID[8];
 
-void login(ListUser l, char *currentID);
+void registerUser(ListUser *l);
 
-void logout(ListUser l, char *currentID);
+void login(ListUser l);
+
+void logout(ListUser l);
 
 #endif

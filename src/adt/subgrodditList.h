@@ -19,8 +19,8 @@ typedef struct {
     int length;
 } SubGrodditList;
 
-#define INFO(P)   (P)->info
-#define NEXT(P)   (P)->next
+#define SL_INFO(P)   (P)->info
+#define SL_NEXT(P)   (P)->next
 
 // inisiasi list subGroddit 
 void createSubGrodditList(SubGrodditList *list);

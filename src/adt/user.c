@@ -6,16 +6,16 @@
 #include "mesinkata.h"
 #include "../utils/string.h"
 
-void createLinkedList (UserAddress *L){
-    *L = NULL;
+void createLinkedList (ListUser *L){
+    L = NULL;
 }
 
 UserAddress newUserNode(User val){
     UserAddress L = (UserAddress) malloc(sizeof(ListUser));
     if (L != NULL){
-        INFO(L) = val;
-        NEXT(L) = NULL;
-        ID(L) = 0;
+        UL_INFO(L) = val;
+        UL_NEXT(L) = NULL;
+        UL_ID(L) = 0;
     }
     return L;
 }
@@ -25,16 +25,16 @@ boolean isUserListEmpty (UserAddress L){
     return (L == NULL);
 }
 
-UserAddress insertLastUser(UserAddress *L, User val){
+UserAddress insertLastUser(ListUser *L, User val){
     UserAddress new = newUserNode(val);
     if (new != NULL){
-        if (isUserListEmpty(*L)){
-            *L = new;
+        if (isUserListEmpty(L)){
+            L = new;
         }else{
-            UserAddress Ltemp = *L;
-            while (NEXT(Ltemp) != NULL) Ltemp = NEXT(Ltemp);
-            NEXT(Ltemp) = new;
-            ID(new) = ID(Ltemp) + 1;
+            UserAddress Ltemp = L;
+            while (UL_NEXT(Ltemp) != NULL) Ltemp = UL_NEXT(Ltemp);
+            UL_NEXT(Ltemp) = new;
+            UL_ID(new) = UL_ID(Ltemp) + 1;
         }
     } 
     return new;
@@ -54,7 +54,7 @@ void addNewUser(ListUser *l, Word username, Word password){
     User newUser;
     createUser(&newUser);
     UserAddress newNode = insertLastUser(l, newUser);
-    snprintf(newNode->info.userID, 7, "USER%03d", ID(newNode));
+    snprintf(newNode->info.userID, 8, "USER%03d", UL_ID(newNode));
     WordToString(username, newNode->info.username);
     WordToString(password, newNode->info.password);
 }
@@ -67,7 +67,7 @@ boolean isValidUsername(ListUser l, Word username, char *userID){
             found = true;
             copyString(userID, Ltemp->info.userID); // bakalan diganti sama strcpy buatan
         } else {
-            Ltemp = NEXT(Ltemp);
+            Ltemp = UL_NEXT(Ltemp);
         }
     }
     return found;
@@ -80,7 +80,7 @@ boolean isValidPassword(ListUser l, Word password, char *userID){
         if (isStringSame(Ltemp->info.userID, userID)){ // bakalan diganti sama strcmp buatan
             found = true;
         } else {
-            Ltemp = NEXT(Ltemp);
+            Ltemp = UL_NEXT(Ltemp);
         }
     }
     return found && IsSameWord(password, Ltemp->info.password);
@@ -107,15 +107,36 @@ void printUserList(UserAddress L) {
     struct tm *tm_info;
 
     while (P != NULL) {
-        tm_info = localtime(&INFO(P).created_at);
+        tm_info = localtime(&UL_INFO(P).created_at);
 
         strftime(time_buffer, sizeof(time_buffer), "%Y-%m-%d %H:%M:%S", tm_info);
 
-        printf("ID: %s| Username: %s | Karma: %d | Dibuat: %s | ID Node: %d\n", 
-               INFO(P).userID, INFO(P).username, INFO(P).karma, time_buffer, ID(P));
-        P = NEXT(P);
+        printf("UL_ID: %s| Username: %s | Karma: %d | Dibuat: %s | UL_ID Node: %d\n", 
+               UL_INFO(P).userID, UL_INFO(P).username, UL_INFO(P).karma, time_buffer, UL_ID(P));
+        P = UL_NEXT(P);
         count++;
     }
     printf("Total User Dimuat: %d\n", count);
     printf("==============================================\n");
+}
+
+User getUserByID(ListUser l, char* userID){
+    UserAddress Ltemp = &l; boolean found = false;
+    while (Ltemp != NULL && !found){
+        if (isStringSame(Ltemp->info.userID, userID)){ // bakalan diganti sama strcmp buatan
+            found = true;
+        } else {
+            Ltemp = UL_NEXT(Ltemp);
+        }
+    }
+    if(found) return Ltemp->info;
+    printf("User tidak ditemukan!\n");
+    User emptyUser;
+    createUser(&emptyUser);
+    return emptyUser;
+}
+
+boolean isUserLoggedIn(){
+    if(loginID[0] == '\0') return false;
+    return true;
 }
