@@ -1,12 +1,18 @@
+#include <stdio.h>
+
 #include "main.h"
-#include "core/load.h"
+#include "adt/boolean.h"
 #include "core/save.h"
 #include "adt/mesinkata.h"
+#include "adt/user.h"
+#include "core/authentication.h"
+#include "core/load.h"
 
 ListUser *users = NULL;
 PostAddress posts = NULL;
 SubGrodditList *subgroddits = NULL;
 VoteList *votes = NULL;
+char loginID[8] = {'\0'};
 
 int main() {
     
@@ -30,10 +36,33 @@ int main() {
     // printf("⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢹⣿⣿⠀⣿⣿⣿⣄⠀⠀⠀⠀⠀⠀\n");
     // printf("⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠙⠉⠉⠀⠈⠉⠉⠉⠀⠀⠀⠀⠀⠀\n");
     // printf("          \\(^_^)/  You got this!\n");
-    loadData();
-    char* s;
-    WordToString(currentWord, s);
-    printf("DEBUG: Memasuki fungsi saveData(): %s\n", s);
-    saveData();
+    int load_success = loadData();
+    boolean running = true;
+    if(!load_success) return 0;
+    while(running){
+        // menerima input
+        printf(">> ");
+        STARTWORD();
+        Word command = currentWord;
+        // AUTHENTICATION
+        if(IsSameWord(command, "REGISTER\0")){
+            registerUser(users);
+        }
+        else if(IsSameWord(command, "LOGIN\0")){
+            login(*users);
+        }
+        else if(IsSameWord(command, "LOGOUT\0")){
+            logout(*users);
+        }
+        // QUIT
+        else if(IsSameWord(command, "QUIT\0")){
+            printf("Quitting the program...\n");
+            running = false;
+        }
+        // ERROR-HANDLING
+        else{
+            printf("Command tidak terdaftar!\n");
+        }
+    }
     return 0;
 }

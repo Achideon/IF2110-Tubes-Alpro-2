@@ -12,8 +12,8 @@ boolean IsSubGrodditListEmpty(SubGrodditAddress L) {
 SubGrodditAddress NewSubGrodditNode(SubGroddit val) {
     SubGrodditAddress P = (SubGrodditAddress) malloc(sizeof(SubGrodditNode));
     if (P != NULL) {
-        INFO(P) = val;
-        NEXT(P) = NULL;
+        SL_INFO(P) = val;
+        SL_NEXT(P) = NULL;
     }
     return P;
 }
@@ -25,10 +25,10 @@ SubGrodditAddress InsertLastSubGroddit(SubGrodditAddress *L, SubGroddit val) {
             *L = P;
         } else {
             SubGrodditAddress curr = *L;
-            while (NEXT(curr) != NULL) {
-                curr = NEXT(curr);
+            while (SL_NEXT(curr) != NULL) {
+                curr = SL_NEXT(curr);
             }
-            NEXT(curr) = P;
+            SL_NEXT(curr) = P;
         }
     }
     return P;
@@ -57,10 +57,10 @@ boolean isSubGrodditNameUnique(SubGrodditList list, Word name) {
     SubGrodditAddress p = list.head;
 
     while (p != NULL) {
-        if (IsSameWord(name, INFO(p).name)) {
+        if (IsSameWord(name, SL_INFO(p).name)) {
             return false;
         }
-        p = NEXT(p);
+        p = SL_NEXT(p);
     }
 
     return true;
@@ -90,10 +90,10 @@ SubGrodditAddress findSubGrodditByName(SubGrodditList list, Word name) {
     SubGrodditAddress p = list.head;
 
     while (p != NULL) {
-        if (IsSameWord(name, INFO(p).name)) {
+        if (IsSameWord(name, SL_INFO(p).name)) {
             return p;
         }
-        p = NEXT(p);
+        p = SL_NEXT(p);
     }
 
     return NULL;

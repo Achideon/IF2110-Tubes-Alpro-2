@@ -27,20 +27,16 @@ void START()
 
 void ADV()
 {
-   /* Pita dimajukan satu karakter.
-   I.S. : Karakter pada jendela =
-   currentChar, currentChar != MARK
-   F.S. : currentChar adalah karakter berikutnya dari currentChar yang lama,
-   currentChar mungkin = MARK.
-   Jika  currentChar = MARK maka EOP akan menyala (true) */
-   
-   /* Algoritma */
-   retval = fscanf(pita, "%c", &currentChar);
-   EOP = (currentChar == MARK);
-   if (EOP)
-   {
-         fclose(pita);
-   }
+       /* Pita dimajukan satu karakter.
+       I.S. : Karakter pada jendela =
+       currentChar, currentChar != MARK
+       F.S. : currentChar adalah karakter berikutnya dari currentChar yang lama,
+       currentChar mungkin = MARK.
+       Jika  currentChar = MARK maka EOP akan menyala (true) */
+       
+       /* Algoritma */
+       retval = fscanf(pita, "%c", &currentChar);
+       EOP = (currentChar == MARK);
 }
 
 void STARTFILE(char *filename)

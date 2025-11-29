@@ -1,61 +1,47 @@
-# This is a makefile for compiling your whole project.
-# It is used to compile all the source files in the src directory and link them together.
-# It is also used to clean up the build directory and remove all the object files and the executable.
-# The makefile is used to compile the project using the gcc compiler.
+# Thanks to Job Vranish (https://spin.atomicobject.com/2016/08/26/makefile-c-projects/)
+TARGET_EXEC := main
 
-# Things to explore:
-# - Linux, MacOS, WSL for Windows
-# - Makefile variables
-# - Makefile rules
-# - Makefile targets
-# - Makefile dependencies
-# - Makefile commands
+BUILD_DIR := ./build
+SRC_DIRS := ./src
 
-# NOTE: YOU MAY CHANGE THIS MAKEFILE TO YOUR NEED
-TARGET      := bin/main
-SRC_DIR     := src
-BUILD_DIR   := build
+# Find all the C and C++ files we want to compile
+# Note the single quotes around the * expressions. The shell will incorrectly expand these otherwise, but we want to send the * directly to the find command.
+SRCS := $(shell find $(SRC_DIRS) -name '*.c')
 
-SRC_FILES   := $(shell find $(SRC_DIR) -name "*.c")
-OBJ_FILES   := $(patsubst $(SRC_DIR)/%.c, $(BUILD_DIR)/%.o, $(SRC_FILES))
+# Prepends BUILD_DIR and appends .o to every src file
+# As an example, ./your_dir/hello.cpp turns into ./build/./your_dir/hello.cpp.o
+OBJS := $(SRCS:%=$(BUILD_DIR)/%.o)
 
-# Compiler and Flags
-CC          := gcc
-CFLAGS      := -Wall -Wextra -I$(SRC_DIR)
-DEBUG_FLAGS := -g
+# String substitution (suffix version without %).
+# As an example, ./build/hello.cpp.o turns into ./build/hello.cpp.d
+DEPS := $(OBJS:.o=.d)
 
-# Define phony targets
-.PHONY: all debug run clean clean-bin clean-all
+# Every folder in ./src will need to be passed to GCC so that it can find header files
+INC_DIRS := $(shell find $(SRC_DIRS) -type d)
+# Add a prefix to INC_DIRS. So moduleA would become -ImoduleA. GCC understands this -I flag
+INC_FLAGS := $(addprefix -I,$(INC_DIRS))
 
-# Build the program
-all: $(TARGET)
+# The -MMD and -MP flags together generate Makefiles for us!
+# These files will have .d instead of .o as the output.
+CPPFLAGS := $(INC_FLAGS) -MMD -MP
 
-# link the final executable
-$(TARGET): $(OBJ_FILES)
-	@mkdir -p $(dir $@)
-	$(CC) $(OBJ_FILES) -o $@
+# The final build step.
+$(BUILD_DIR)/$(TARGET_EXEC): $(OBJS)
+	$(CXX) $(OBJS) -o $@ $(LDFLAGS)
 
-# compile each .c into .o under build/
-$(BUILD_DIR)/%.o: $(SRC_DIR)/%.c
-	@mkdir -p $(dir $@)
-	$(CC) $(CFLAGS) $(DEBUG_FLAGS) -c $< -o $@
+# Build step for C source
+$(BUILD_DIR)/%.c.o: %.c
+	mkdir -p $(dir $@)
+	$(CC) $(CPPFLAGS) $(CFLAGS) -c $< -o $@
 
-# Debug build
-debug: CFLAGS += -DDEBUG
-debug: all
-
-# Run the program
-run: all
-	@./$(TARGET)
-
-# Clean build files
+.PHONY: clean
 clean:
-	@echo "Cleaning build files..."
-	rm -rf $(BUILD_DIR) $(TARGET)
+	rm -r $(BUILD_DIR)
 
-# Clean binary file
-clean-bin:
-	@echo "Removing bin directory..."
-	rm -rf bin
+run:
+	$(BUILD_DIR)/$(TARGET_EXEC)
 
-clean-all: clean clean-bin
+# Include the .d makefiles. The - at the front suppresses the errors of missing
+# Makefiles. Initially, all the .d files will be missing, and we don't want those
+# errors to show up.
+-include $(DEPS)

@@ -49,7 +49,7 @@ void ADVWORD()
 
 void CopyWord()
 {
-    if (currentChar == '"') {
+    if (currentChar == '"' || currentChar == '\n') {
         ADV();
     }
 
