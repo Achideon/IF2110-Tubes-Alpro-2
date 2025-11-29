@@ -53,7 +53,7 @@ void createUser(User *user){
 void addNewUser(ListUser *l, Word username, Word password){
     User newUser;
     createUser(&newUser);
-    UserAddress newNode = insertLastUser(&l, newUser);
+    UserAddress newNode = insertLastUser(l, newUser);
     snprintf(newNode->info.userID, 7, "USER%03d", ID(newNode));
     WordToString(username, newNode->info.username);
     WordToString(password, newNode->info.password);
@@ -88,7 +88,7 @@ boolean isValidPassword(ListUser l, Word password, char *userID){
 
 // Mengecek apakah Username yang akan diregister unik
 boolean isUniqueUser(ListUser l, Word username){
-    char userID[7]; // variabel fake buat simpen userID
+    char userID[8]; // variabel fake buat simpen userID
     return !isValidUsername(l, username, userID);
 }
 
