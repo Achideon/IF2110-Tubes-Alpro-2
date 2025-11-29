@@ -14,7 +14,6 @@ extern VoteList *votes;
 extern boolean EndWord;
 extern Word currentWord;
 
-
 int loadData();
 void loadUser(char* dir_path);
 void loadPost(char* dir_path);

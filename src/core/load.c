@@ -4,26 +4,20 @@
 #include <string.h> 
 #include <time.h> 
 #include <sys/stat.h>
-#include "../adt/mesinkata.h"
 #include "load.h"
+#include "../main.h"
+#include "../adt/mesinkata.h"
 #include "../adt/user.h"
 #include "../adt/postlist.h"
 #include "../adt/subgrodditlist.h"
 #include "../adt/voting.h"
 #include "../utils/string.h"
- 
-
-int isDirectoryExist(const char *path) {
-    struct stat st;
-    if (stat(path, &st) == 0) {
-        return S_ISDIR(st.st_mode); 
-    }
-    return 0; 
-}
+#include "../utils/helper.h"
 
 int loadData(){
     printf("Masukkan nama folder penyimpanan: ");
     STARTWORD();
+
     char file_name[NMax];
     char dir_path[NMax];
     char user_path[NMax * 2];
@@ -86,6 +80,16 @@ void loadUser(char* full_path){
         newUser.karma = WordToInt(currentWord, &valid_karma);
         ADVWORDFILE(); 
 
+        tm_info.tm_sec = 0;
+        tm_info.tm_min = 0;
+        tm_info.tm_hour = 0;
+        tm_info.tm_mday = 0;
+        tm_info.tm_mon = 0;
+        tm_info.tm_year = 0;
+        tm_info.tm_wday = 0;
+        tm_info.tm_yday = 0;
+        tm_info.tm_isdst = 0;
+
         WordToString(currentWord, timestampStr);
         if (strptime(timestampStr, "%Y-%m-%d %H:%M:%S", &tm_info) == NULL) {
             newUser.created_at = (time_t)0;
@@ -95,10 +99,10 @@ void loadUser(char* full_path){
 
         ADVWORDFILE();
 
-        insertLastUser(users, newUser); 
+        insertLastUser(&users, newUser); 
     }
 
-    printUserList(users);
+    // printUserList(users); //debugging
 }
 
 void loadPost(char* full_path){
@@ -132,47 +136,57 @@ void loadPost(char* full_path){
     int postCount = 0;
     while (!EndWordFile) {
 
-        WordToString(currentWord, id);
+        WordToString(currentWord, newPost.id);
         ADVWORDFILE();
         
-        WordToString(currentWord, sub_id);
+        WordToString(currentWord, newPost.sub_id);
         ADVWORDFILE();
         
-        WordToString(currentWord, author_id);
+        WordToString(currentWord, newPost.author_id);
         ADVWORDFILE();
         
-        WordToString(currentWord, title);
+        WordToString(currentWord, newPost.title);
         ADVWORDFILE();
         
-        WordToString(currentWord, content);
+        WordToString(currentWord, newPost.content);
         ADVWORDFILE();
         
         WordToString(currentWord, timestampStr);
+
+        tm_info.tm_sec = 0;
+        tm_info.tm_min = 0;
+        tm_info.tm_hour = 0;
+        tm_info.tm_mday = 0;
+        tm_info.tm_mon = 0;
+        tm_info.tm_year = 0;
+        tm_info.tm_wday = 0;
+        tm_info.tm_yday = 0;
+        tm_info.tm_isdst = 0;
+
         if (strptime(timestampStr, "%Y-%m-%d %H:%M:%S", &tm_info) == NULL) {
-            created_at = (time_t)0;
+            created_at = 0;
         } else {
             created_at = mktime(&tm_info);
         }
+        newPost.created_at = created_at;
         ADVWORDFILE(); 
-        
-        CreatePost(&newPost, id, sub_id, author_id, title, content); 
-        
+                
         newPost.upvotes = WordToInt(currentWord, &valid_int);
         ADVWORDFILE(); 
         
         newPost.downvotes = WordToInt(currentWord, &valid_int);
-        ADVWORDFILE(); // Maju ke kata pertama baris berikutnya (atau EOF)
+        ADVWORDFILE();
         InsertLastPost((PostAddress *)&posts, newPost); 
         postCount++;
     }
 
-    printf("DEBUG: Berhasil memuat %d post dari %s\n", postCount, full_path);
+    // printf("DEBUG: Berhasil memuat %d post dari %s\n", postCount, full_path);
 
-    for (int i = 0; i < postCount; i++)
-    {
-        PrintPostDetail(posts->info);
-        posts = posts->next;
-    }
+    // for (int i = 0; i < postCount; i++)
+    // {
+    //     PrintPostDetail(posts->info);
+    //     posts = posts->next;
+    // }
     
 }
 
@@ -226,9 +240,9 @@ void loadSubgroddit(char* full_path){
     // for (int i = 0; i < subCount; i++)
     // {
     //     if (p != NULL) {
-    //         printf("ID      : %s\n", INFO(p).id);
-    //         printf("Nama    : %s\n\n", INFO(p).name);
-    //         p = NEXT(p);
+    //         printf("ID      : %s\n", SL_INFO(p).id);
+    //         printf("Nama    : %s\n\n", SL_INFO(p).name);
+    //         p = SL_NEXT(p);
     //     }
     // } 
 }
@@ -323,37 +337,36 @@ void loadVoting(char* full_path){
             printf("Error: Gagal membuat VoteNode baru (alokasi memori).\n");
         }
     }
-
-    printf("DEBUG: Berhasil memuat %d vote dari %s.\n", voteCount, full_path);
+    // printf("endwordfile : %d\n", EndWordFile);
+    // printf("DEBUG: Berhasil memuat %d vote dari %s.\n", voteCount, full_path);
     
     
     if (votes == NULL || isVoteListEmpty(*votes)) {
-        printf("DEBUG_VOTE_PRINT: VoteList kosong atau gagal dimuat.\n");
+        // printf("DEBUG_VOTE_PRINT: VoteList kosong atau gagal dimuat.\n");
         return;
     }
     
-    AddressVote temp = votes->head; 
-    int print_idx = 1;
+    // AddressVote temp = votes->head; 
+    // int print_idx = 1;
     
-    printf("\n--- DEBUG: Hasil Pemuatan Voting ---\n");
-    while (temp != NULL)
-    {
-        VoteNode *v = temp->info;
+    // // printf("\n--- DEBUG: Hasil Pemuatan Voting ---\n");
+    // while (temp != NULL)
+    // {
+    //     VoteNode *v = temp->info;
 
-        const char *target_type_str_dbg = (v->target_type == POST) ? "POST" : "COMMENT";
-        const char *vote_type_str_dbg = (v->vote_type == UPVOTE) ? "UPVOTE" : "DOWNVOTE";
+    //     const char *target_type_str_dbg = (v->target_type == POST) ? "POST" : "COMMENT";
+    //     const char *vote_type_str_dbg = (v->vote_type == UPVOTE) ? "UPVOTE" : "DOWNVOTE";
         
-        printf("Record [%d]   :\n", print_idx);
-        printf("User ID       : %s\n", v->user_id);
-        printf("Target Type   : %s\n", target_type_str_dbg);
-        printf("Target ID     : %s\n", v->target_id);
-        printf("Vote Type     : %s\n", vote_type_str_dbg); 
+    //     printf("Record [%d]   :\n", print_idx);
+    //     printf("User ID       : %s\n", v->user_id);
+    //     printf("Target Type   : %s\n", target_type_str_dbg);
+    //     printf("Target ID     : %s\n", v->target_id);
+    //     printf("Vote Type     : %s\n", vote_type_str_dbg); 
         
-        temp = temp->next; 
-        print_idx++;
-    }
-    printf("--- Akhir Hasil Pemuatan Voting ---\n");
-    // END DEBUGGING SECTION
+    //     temp = temp->next; 
+    //     print_idx++;
+    // }
+    // printf("--- Akhir Hasil Pemuatan Voting ---\n");
 }
 
 // int main(){

@@ -2,6 +2,7 @@
 
 #include "main.h"
 #include "adt/boolean.h"
+#include "core/save.h"
 #include "adt/mesinkata.h"
 #include "adt/user.h"
 #include "core/authentication.h"
@@ -57,6 +58,9 @@ int main() {
         else if(IsSameWord(command, "QUIT\0")){
             printf("Quitting the program...\n");
             running = false;
+        }else if(IsSameWord(command, "SAVE\0")){
+            saveData();
+            printf("Data berhasil disimpan!\n");
         }
         // ERROR-HANDLING
         else{
