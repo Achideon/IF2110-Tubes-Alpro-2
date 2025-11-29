@@ -4,26 +4,20 @@
 #include <string.h> 
 #include <time.h> 
 #include <sys/stat.h>
-#include "../adt/mesinkata.h"
 #include "load.h"
+#include "../main.h"
+#include "../adt/mesinkata.h"
 #include "../adt/user.h"
 #include "../adt/postlist.h"
 #include "../adt/subgrodditlist.h"
 #include "../adt/voting.h"
 #include "../utils/string.h"
- 
-
-int isDirectoryExist(const char *path) {
-    struct stat st;
-    if (stat(path, &st) == 0) {
-        return S_ISDIR(st.st_mode); 
-    }
-    return 0; 
-}
+#include "../utils/helper.h"
 
 void loadData(){
     printf("Masukkan nama folder penyimpanan: ");
     STARTWORD();
+
     char dir_path[NMax];
     char user_path[NMax * 2];
     char post_path[NMax * 2];
@@ -49,6 +43,10 @@ void loadData(){
     loadPost(post_path);
     loadSubgroddit(sub_path);
     loadVoting(vote_path);
+    char* s;
+    WordToString(currentWord, s);
+    printf("Check : %c\n", currentChar);
+    printf("Check : %s\n", s);
 }
 
 void loadUser(char* full_path){
@@ -215,17 +213,17 @@ void loadSubgroddit(char* full_path){
         }
     }
 
-    // printf("DEBUG: Berhasil memuat %d subgroddit dari %s\n", subgroddits->length, full_path);
+    printf("DEBUG: Berhasil memuat %d subgroddit dari %s\n", subgroddits->length, full_path);
     
-    // SubGrodditAddress p = subgroddits->head;
-    // for (int i = 0; i < subCount; i++)
-    // {
-    //     if (p != NULL) {
-    //         printf("ID      : %s\n", INFO(p).id);
-    //         printf("Nama    : %s\n\n", INFO(p).name);
-    //         p = NEXT(p);
-    //     }
-    // } 
+    SubGrodditAddress p = subgroddits->head;
+    for (int i = 0; i < subCount; i++)
+    {
+        if (p != NULL) {
+            printf("ID      : %s\n", INFO(p).id);
+            printf("Nama    : %s\n\n", INFO(p).name);
+            p = NEXT(p);
+        }
+    } 
 }
 
 void loadVoting(char* full_path){
@@ -318,7 +316,7 @@ void loadVoting(char* full_path){
             printf("Error: Gagal membuat VoteNode baru (alokasi memori).\n");
         }
     }
-
+    printf("endwordfile : %d\n", EndWordFile);
     printf("DEBUG: Berhasil memuat %d vote dari %s.\n", voteCount, full_path);
     
     

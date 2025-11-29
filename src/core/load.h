@@ -7,14 +7,6 @@
 #include "../adt/voting.h"
 #include "../utils/string.h"
 
-extern ListUser *users;
-extern PostAddress posts;
-extern SubGrodditList *subgroddits;
-extern VoteList *votes;
-extern boolean EndWord;
-extern Word currentWord;
-
-
 void loadData();
 void loadUser(char* dir_path);
 void loadPost(char* dir_path);

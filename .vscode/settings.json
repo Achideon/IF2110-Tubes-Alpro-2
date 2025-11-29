@@ -7,6 +7,9 @@
         "time.h": "c",
         "post.h": "c",
         "stat.h": "c",
-        "subgroddit.h": "c"
+        "subgroddit.h": "c",
+        "helper.h": "c",
+        "types.h": "c",
+        "save.h": "c"
     }
 }

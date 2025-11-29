@@ -1,5 +1,6 @@
 #include "main.h"
 #include "core/load.h"
+#include "core/save.h"
 #include "adt/mesinkata.h"
 
 ListUser *users = NULL;
@@ -30,5 +31,9 @@ int main() {
     // printf("⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠙⠉⠉⠀⠈⠉⠉⠉⠀⠀⠀⠀⠀⠀\n");
     // printf("          \\(^_^)/  You got this!\n");
     loadData();
+    char* s;
+    WordToString(currentWord, s);
+    printf("DEBUG: Memasuki fungsi saveData(): %s\n", s);
+    saveData();
     return 0;
 }
