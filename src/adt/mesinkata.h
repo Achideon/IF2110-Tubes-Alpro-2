@@ -18,18 +18,21 @@ typedef struct
 
 /* State Mesin Word */
 extern boolean EndWord;
+extern boolean EndWordFile;
 extern Word currentWord;
+
 
 void IgnoreBlanks();
 /* Mengabaikan satu atau beberapa BLANK
-   I.S. : currentChar sembarang
-   F.S. : currentChar ≠ BLANK atau currentChar = MARK */
+I.S. : currentChar sembarang
+F.S. : currentChar ≠ BLANK atau currentChar = MARK */
 
 void STARTWORD();
 /* I.S. : currentChar sembarang
-   F.S. : EndWord = true, dan currentChar = MARK;
-          atau EndWord = false, currentWord adalah kata yang sudah diakuisisi,
-          currentChar karakter pertama sesudah karakter terakhir kata */
+F.S. : EndWord = true, dan currentChar = MARK;
+atau EndWord = false, currentWord adalah kata yang sudah diakuisisi,
+currentChar karakter pertama sesudah karakter terakhir kata */
+
 
 void ADVWORD();
 /* I.S. : currentChar adalah karakter pertama kata yang akan diakuisisi
@@ -69,4 +72,9 @@ void WordToString(Word W, char *s);
 */
 
 void PrintWord(Word w);
+void STARTWORDFILE(char *filename);
+void IgnoreDelimiters();
+void IgnoreDelimitersFile();
+void CopyWordFile();
+void ADVWORDFILE();
 #endif

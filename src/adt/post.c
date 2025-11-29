@@ -33,7 +33,7 @@ void PrintPostDetail(Post p) {
     printf("Sub     : %s\n", p.sub_id);
     printf("Author  : %s\n", p.author_id);
     printf("Tanggal : %s", ctime(&p.created_at));
-    printf("\nJudul : %s\n", p.title);
-    printf("Isi   :\n%s\n\n", p.content);
-    printf("Upvote: %d | Downvote: %d\n", p.upvotes, p.downvotes);
+    printf("Judul : %s\n", p.title);
+    printf("Isi   : %s\n", p.content);
+    printf("Upvote: %d | Downvote: %d\n\n", p.upvotes, p.downvotes);
 }
