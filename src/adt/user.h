@@ -14,7 +14,7 @@
 
 /* Definisi struct user */
 typedef struct {
-    char userID[8]; /* formatnya 'USERXXX', bisa diubah jadi integer XXX */
+    char userID[8]; /* formatnya 'USERXXX\0', bisa diubah jadi integer XXX */
     char username[MAX_USERNAME_LENGTH];
     char password[MAX_PASSWORD_LENGTH];
     int karma;
