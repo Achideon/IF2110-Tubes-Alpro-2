@@ -11,6 +11,8 @@ ListUser *users = NULL;
 PostAddress posts = NULL;
 SubGrodditList *subgroddits = NULL;
 VoteList *votes = NULL;
+SocialList socialList = NULL;
+
 char loginID[8] = {'\0'};
 
 int main() {

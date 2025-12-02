@@ -17,12 +17,16 @@ typedef struct
     FollowAddress following;
 } Social;
 
-typedef struct SocialNode* SocialAddress;
-typedef struct SocialNode
+typedef struct SocialNode SocialNode;
+typedef SocialNode* SocialAddress;
+
+struct SocialNode
 {
     Social info;
     SocialAddress next;
-} SocialList;
+};
+
+typedef SocialAddress SocialList;
 
 #define SOCIAL_USERID(s) (s).user_id
 #define SOCIAL_FOLLOWERS(s) (s).followers
@@ -34,7 +38,7 @@ typedef struct SocialNode
 void createSocialList(SocialList *list);
 
 // Membuat node sosial baru
-SocialAddress newSocialNode(Social *s, char *user_id);
+SocialAddress newSocialNode(char *user_id);
 
 // Mengecek apakah list sosial kosong
 boolean isSocialListEmpty(SocialAddress list);
@@ -43,7 +47,7 @@ boolean isSocialListEmpty(SocialAddress list);
 void insertLastSocialUser(SocialList *list, char *user_id);
 
 // Mencari user sosial berdasarkan user_id
-Social* searchSocialByUserID(SocialList list, char *user_id);
+Social* searchSocialByUserID(SocialAddress list, char *user_id);
 
 // Menambahkan follower ke user sosial ke bagian belakang daftar followers
 boolean addFollower(Social *s, char *follower_id);
@@ -57,14 +61,20 @@ boolean removeFollower(Social *s, char *follower_id);
 // Menghapus following dari user sosial
 boolean removeFollowing(Social *s, char *following_id);
 
+// Cek apakah user sosial mengikuti user lain 
+boolean isFollowing(Social *s, char *following_id);
+
+// Cek apakah user sosial diikuti oleh user lain
+boolean isFollower(Social *s, char *follower_id);
+
 // Merekomendasikan teman berdasarkan followers of followers
 SocialList FriendRecommendation(SocialList socialList, char *user_id);
 
 // Fungsi untuk mengikuti user lain
-void Follow(SocialList* socialList, char *user_id, char *loginID);
+void Follow(SocialList socialList, char *user_id, char *loginID);
 
 // Fungsi untuk berhenti mengikuti user lain
-void Unfollow(SocialList* socialList, char *user_id, char *loginID);
+void Unfollow(SocialList socialList, char *user_id, char *loginID);
 
 // Mencetak detail sosial user
 void printSocialDetail(Social s);
