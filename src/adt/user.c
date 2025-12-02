@@ -15,7 +15,7 @@ UserAddress newUserNode(User val){
     if (L != NULL){
         UL_INFO(L) = val;
         UL_NEXT(L) = NULL;
-        UL_ID(L) = 0;
+        UL_ID(L) = 1;
     }
     return L;
 }
@@ -25,13 +25,13 @@ boolean isUserListEmpty (UserAddress L){
     return (L == NULL);
 }
 
-UserAddress insertLastUser(ListUser *L, User val){
+UserAddress insertLastUser(ListUser **L, User val){
     UserAddress new = newUserNode(val);
     if (new != NULL){
-        if (isUserListEmpty(L)){
-            L = new;
+        if (isUserListEmpty(*L)){
+            *L = new;
         }else{
-            UserAddress Ltemp = L;
+            UserAddress Ltemp = *L;
             while (UL_NEXT(Ltemp) != NULL) Ltemp = UL_NEXT(Ltemp);
             UL_NEXT(Ltemp) = new;
             UL_ID(new) = UL_ID(Ltemp) + 1;
@@ -50,11 +50,12 @@ void createUser(User *user){
 
 // I.S. l harus terdefinisi, dan username unik
 // F.S. Mengeluarkan l di mana pengguna telah membuat akun baru
-void addNewUser(ListUser *l, Word username, Word password){
+void addNewUser(ListUser **l, Word username, Word password){
     User newUser;
     createUser(&newUser);
     UserAddress newNode = insertLastUser(l, newUser);
     snprintf(newNode->info.userID, 8, "USER%03d", UL_ID(newNode));
+    printf("DEBUG: Assigned userID %s to new user\n", newNode->info.userID);
     WordToString(username, newNode->info.username);
     WordToString(password, newNode->info.password);
 }

@@ -9,5 +9,9 @@
         "stat.h": "c",
         "subgroddit.h": "c",
         "load.h": "c"
+        "helper.h": "c",
+        "types.h": "c",
+        "save.h": "c",
+        "stdlib.h": "c"
     }
 }

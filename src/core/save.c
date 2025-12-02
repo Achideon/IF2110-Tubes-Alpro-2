@@ -1,0 +1,132 @@
+#include <stdio.h>
+#include <time.h>
+#include <sys/stat.h>
+#include <sys/types.h>
+#include <string.h>
+#include "save.h"
+#include "../utils/helper.h"
+#include "../adt/mesinkata.h"
+#include "../main.h"
+
+
+void saveUser(char* dir_path){
+    if (users == NULL) return;
+    char full_path[NMax * 2];
+    snprintf(full_path, sizeof(full_path), "./%s/user.csv", dir_path);
+    FILE *f = fopen(full_path, "w");
+    if (!f) {
+        printf("Gagal membuka file %s untuk menulis.\n", full_path);
+        return;
+    }
+    fprintf(f, "user_id,username,password,karma,created_at\n");
+    UserAddress p = users;
+    char time_buffer[25];
+    struct tm *tm_info;
+    while (p != NULL) {
+        tm_info = localtime(&UL_INFO(p).created_at);
+        if (tm_info != NULL)
+            strftime(time_buffer, sizeof(time_buffer), "%Y-%m-%d %H:%M:%S", tm_info);
+        else
+            snprintf(time_buffer, sizeof(time_buffer), "1970-01-01 00:00:00");
+
+        fprintf(f, "%s,%s,%s,%d,%s\n",
+                UL_INFO(p).userID,
+                UL_INFO(p).username,
+                UL_INFO(p).password,
+                UL_INFO(p).karma,
+                time_buffer);
+        p = UL_NEXT(p);
+    }
+    fclose(f);
+}
+
+void savePost(char* dir_path){
+    if (posts == NULL) return;
+    char full_path[NMax * 2];
+    snprintf(full_path, sizeof(full_path), "./%s/post.csv", dir_path);
+    FILE *f = fopen(full_path, "w");
+    if (!f) {
+        printf("Gagal membuka file %s untuk menulis.\n", full_path);
+        return;
+    }
+    fprintf(f, "post_id,subgroddit_id,author_id,title,content,created_at,upvotes,downvotes\n");
+    PostAddress p = posts;
+    char timeBuffer[25];
+    struct tm *tmInfo;
+    while (p != NULL) {
+        tmInfo = localtime(&PL_INFO(p).created_at);
+        if (tmInfo != NULL)
+            strftime(timeBuffer, sizeof(timeBuffer), "%Y-%m-%d %H:%M:%S", tmInfo);
+        else    
+            snprintf(timeBuffer, sizeof(timeBuffer), "1970-01-01 00:00:00");
+        
+        fprintf(f, "%s,%s,%s,%s,%s,%s,%d,%d\n",
+                PL_INFO(p).id,
+                PL_INFO(p).sub_id,
+                PL_INFO(p).author_id,
+                PL_INFO(p).title,
+                PL_INFO(p).content,
+                timeBuffer,
+                PL_INFO(p).upvotes,
+                PL_INFO(p).downvotes);
+        p = PL_NEXT(p);
+    }
+    fclose(f);
+}
+
+void saveSubgroddit(char* dir_path){
+    if (subgroddits == NULL || subgroddits->head == NULL) return;
+    char full_path[NMax * 2];
+    snprintf(full_path, sizeof(full_path), "./%s/subgroddit.csv", dir_path);
+    FILE *f = fopen(full_path, "w");
+    if (!f) {
+        printf("Gagal membuka file %s untuk menulis.\n", full_path);
+        return;
+    }
+    fprintf(f, "subgroddit_id,name\n");
+    SubGrodditAddress p = subgroddits->head;
+    while (p != NULL) {
+        fprintf(f, "%s,%s\n", SL_INFO(p).id, SL_INFO(p).name);
+        p = SL_NEXT(p);
+    }
+    fclose(f);
+}
+
+void saveVoting(char* dir_path){
+    if (votes == NULL || votes->head == NULL) return;
+    char file_path[NMax * 2];
+    snprintf(file_path, sizeof(file_path), "./%s/voting.csv", dir_path);
+    FILE *f = fopen(file_path, "w");
+    if (!f) {
+        printf("Gagal membuka file %s untuk menulis.\n", file_path);
+        return;
+    }
+    fprintf(f, "user_id,target_type,target_id,vote_type\n");
+    AddressVote p = votes->head;
+    while (p != NULL) {
+        fprintf(f, "%s,%s,%s,%s\n",
+                p->info->user_id,
+                (p->info->target_type == POST) ? "POST" : "COMMENT",
+                p->info->target_id,
+                (p->info->vote_type == UPVOTE) ? "UPVOTE" : "DOWNVOTE");
+        p = p->next;
+    }
+    fclose(f);
+}
+
+void saveData(){
+    printf("Masukkan nama folder penyimpanan: ");
+    char dir_path[NMax];
+    STARTWORD();
+    WordToString(currentWord, dir_path);
+
+    if (!isDirectoryExist(dir_path)) {
+        mkdir(dir_path, 0755);
+        printf("Folder '%s' tidak ditemukan. Folder baru telah dibuat.\n", dir_path);
+    }
+    saveUser(dir_path);
+    savePost(dir_path);
+    saveSubgroddit(dir_path);
+    saveVoting(dir_path);
+    return;
+}

@@ -31,6 +31,7 @@ void STARTWORD()
     } else {
         EndWord = false;
         CopyWord(); 
+        IgnoreBlanks();
     }
 }
 
@@ -43,7 +44,6 @@ void ADVWORD()
     } else {
         EndWord = false;
         CopyWord();
-        IgnoreBlanks();
     }
 }
 
@@ -55,7 +55,7 @@ void CopyWord()
 
     currentWord.Length = 0;
     while (currentChar != MARK && currentChar != BLANK) {
-        if (currentChar == '"') {
+        if (currentChar == '"' || currentChar == '\n') {
             ADV();
             continue;
         }
@@ -63,6 +63,9 @@ void CopyWord()
             currentWord.TabWord[currentWord.Length++] = currentChar;
         }
         ADV();
+    }
+    if (currentChar == MARK) {
+        EndWord = true;
     }
 }
 

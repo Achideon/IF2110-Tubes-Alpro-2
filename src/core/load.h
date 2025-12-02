@@ -16,8 +16,6 @@ extern boolean EndWord;
 extern Word currentWord;
 extern SocialList socialList;
 
-// Cek apakah direktori ada
-int isDirectoryExist(const char *path);
 int loadData();
 
 // Load User dari file CSV
