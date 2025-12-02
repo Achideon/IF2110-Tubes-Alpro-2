@@ -1,10 +1,78 @@
 #ifndef SOCIAL_H
 #define SOCIAL_H
+#include "boolean.h"
 
-struct 
+typedef struct FollowNode* FollowAddress;
+
+typedef struct FollowNode 
 {
-    /* data */
-};
+    char user_id[8];
+    FollowAddress next;
+} FollowNode;
 
+typedef struct 
+{
+    char user_id[8];
+    FollowAddress followers;
+    FollowAddress following;
+} Social;
+
+typedef struct SocialNode* SocialAddress;
+typedef struct SocialNode
+{
+    Social info;
+    SocialAddress next;
+} SocialList;
+
+#define SOCIAL_USERID(s) (s).user_id
+#define SOCIAL_FOLLOWERS(s) (s).followers
+#define SOCIAL_FOLLOWING(s) (s).following
+#define SOCIAL_NEXT(s) (s).next
+
+
+// Membuat list sosial kosong
+void createSocialList(SocialList *list);
+
+// Membuat node sosial baru
+SocialAddress newSocialNode(Social *s, char *user_id);
+
+// Mengecek apakah list sosial kosong
+boolean isSocialListEmpty(SocialAddress list);
+
+// Menambahkan user sosial baru ke dalam list sosial
+void insertLastSocialUser(SocialList *list, char *user_id);
+
+// Mencari user sosial berdasarkan user_id
+Social* searchSocialByUserID(SocialList list, char *user_id);
+
+// Menambahkan follower ke user sosial ke bagian belakang daftar followers
+boolean addFollower(Social *s, char *follower_id);
+
+// Menambahkan following ke user sosial ke bagian belakang daftar following
+boolean addFollowing(Social *s, char *following_id);
+
+// Menghapus follower dari user sosial
+boolean removeFollower(Social *s, char *follower_id);
+
+// Menghapus following dari user sosial
+boolean removeFollowing(Social *s, char *following_id);
+
+// Merekomendasikan teman berdasarkan followers of followers
+SocialList FriendRecommendation(SocialList socialList, char *user_id);
+
+// Fungsi untuk mengikuti user lain
+void Follow(SocialList* socialList, char *user_id, char *loginID);
+
+// Fungsi untuk berhenti mengikuti user lain
+void Unfollow(SocialList* socialList, char *user_id, char *loginID);
+
+// Mencetak detail sosial user
+void printSocialDetail(Social s);
+
+// Mencetak daftar followers
+void printFollowers(FollowAddress followers);
+
+// Mencetak daftar following
+void printFollowing(FollowAddress following);
 
 #endif
