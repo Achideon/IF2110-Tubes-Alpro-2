@@ -168,7 +168,7 @@ void handleUpvotePost()
     char post_id[8];
     WordToString(currentWord, post_id);
 
-    upvotePost(loginID, post_id);
+    upvotePost(post_id);
 }
 
 void handleDownvotePost()
@@ -184,7 +184,7 @@ void handleDownvotePost()
     char post_id[8];
     WordToString(currentWord, post_id);
 
-    upvotePost(loginID, post_id);
+    upvotePost(post_id);
 }
 
 void handleUndoVotePost()
@@ -200,7 +200,7 @@ void handleUndoVotePost()
     char post_id[8];
     WordToString(currentWord, post_id);
 
-    undoVotePost(loginID, post_id);
+    undoVotePost(post_id);
 }
 
 /* ----------------------------------------------------------
@@ -426,7 +426,7 @@ void handleDownvoteComment()
     char comment_id[8];
     WordToString(currentWord, comment_id);
 
-    downvoteComment(loginID, post_id, comment_id);
+    downvoteComment(post_id, comment_id);
 }
 
 void handleUndoVoteComment()
@@ -451,6 +451,6 @@ void handleUndoVoteComment()
     char comment_id[8];
     WordToString(currentWord, comment_id);
 
-    undoVoteComment(loginID, post_id, comment_id);
+    undoVoteComment(post_id, comment_id);
 }
     */
