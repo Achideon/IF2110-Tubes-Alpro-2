@@ -91,6 +91,8 @@ int main() {
             commandDeletePost();
         } else if(IsSameWord(command, "CREATE_SUBGRODDIT\0")){
             runCreateSubgroddit();
+        } else if (IsSameWord(command, "COMMENT\0")) {
+            commandComment(); 
         } else if(IsSameWord(command, "QUIT\0")){
             printf("Quitting the program...\n");
             running = false;

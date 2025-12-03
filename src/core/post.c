@@ -12,6 +12,7 @@
 #include "../adt/subgroddit.h"
 #include "../adt/subgrodditList.h"
 #include "../adt/user.h"
+#include "../adt/comment.h"
 #include "../utils/string.h" 
 
 /* GLOBAL VARS */
@@ -25,9 +26,13 @@ extern Word currentWord;
 extern boolean EndWord; 
 extern char currentChar; 
 
+/* COMMENT GLOBALS & HELPERS */
+static int nextCommentID = 1;
+
 /* DUMMY COMMENT LIST (Placeholder) */
 typedef void* CommentList; 
 CommentList GlobalCommentList = NULL; 
+
 
 /* =========================================================================
  * HELPER FUNCTIONS
@@ -42,6 +47,32 @@ static char* currentWordToString() {
     }
     result[i] = '\0';
     return result;
+}
+
+static void StringToWordLocal(const char *s, Word *w) {
+    int i = 0;
+    w->Length = 0;
+    
+    while (s[i] != '\0' && i < 50) { 
+        w->TabWord[i] = s[i];
+        i++;
+    }
+    w->Length = i;
+    if (i < 50) {
+        w->TabWord[i] = '\0';
+    }
+}
+
+static int getNextCommentID() {
+    return nextCommentID++;
+}
+
+static Word generateTimestampWord() {
+    time_t now = time(NULL);
+    char *ts_str = ctime(&now);
+    Word w;
+    StringToWordLocal(ts_str, &w);
+    return w;
 }
 
 static void readInputLine(char *buffer, int maxLen) {
@@ -254,7 +285,7 @@ void commandViewPost() {
     printf("↑ %d ↓ %d\n", p.upvotes, p.downvotes);
     
     printf("Komentar:\n");
-    display_comments_recursive(post_id, 0); 
+    PrintCommentTree(p.comments, 0, users); 
     printf("═══════════════════════════════════════\n");
 }
 
@@ -305,5 +336,96 @@ void commandDeletePost() {
     deleteCommentsByPost(&GlobalCommentList, post_id); 
     if (DeletePostByID(&posts, post_id)) {
         printf("Post %s berhasil dihapus.\n", post_id);
+    }
+}
+
+void commandComment() {
+    /* 1. Validasi Login */
+    if (loginID[0] == '\0') {
+        printf("Anda harus login terlebih dahulu.\n");
+        return;
+    }
+
+    /* 2. Baca Post ID (Ambil dari token pertama setelah COMMENT) */
+    ADVWORD(); 
+    char post_id[20];
+    WordToString(currentWord, post_id); 
+    
+    if (post_id[0] == '\0') {
+        printf("Gagal: Harap masukkan ID Post. Format: COMMENT <POST_ID> <PARENT_ID>\n");
+        return;
+    }
+
+    /* 3. Cari Post */
+    PostAddress postNode = SearchPostByID(posts, post_id);
+    if (postNode == NULL) {
+        printf("Post dengan ID %s tidak ditemukan.\n", post_id);
+        return;
+    }
+    Post *currentPost = &PL_INFO(postNode); 
+
+    /* 4. Baca Parent ID (Ambil dari token kedua) */
+    ADVWORD(); // Membaca token Parent ID
+    char parent_str[10];
+    WordToString(currentWord, parent_str);
+    int parent_id = atoi(parent_str); 
+    
+    if (parent_str[0] == '\0') {
+        printf("Gagal: Harap masukkan ID Komentar Parent. Format: COMMENT <POST_ID> <PARENT_ID>\n");
+        return;
+    }
+
+    /* 5. Validasi Parent ID */
+    if (parent_id != ROOT_ID) {
+        if (SearchComment(currentPost->comments, parent_id) == NULL) {
+            printf("Gagal: Komentar dengan ID %d tidak ditemukan di post ini.\n", parent_id);
+            return;
+        }
+    }
+    
+    /* 6. Baca Konten Komentar (Multi-kata - INTERAKTIF) */
+    printf("Masukkan konten komentar:\n>> ");
+    char content_str[1024];
+    
+    STARTWORD(); // Memastikan Mesin Kata membaca input dari baris baru
+    readInputLine(content_str, 1024);
+    
+    // Pengecekan validasi isi konten
+    if (content_str[0] == '\0') { 
+        printf("Gagal: Konten komentar tidak boleh kosong.\n");
+        return;
+    }
+    
+    Word contentWord;
+    StringToWordLocal(content_str, &contentWord); 
+
+    /* 7. Buat Komentar Baru */
+    int new_id = getNextCommentID();
+    
+    Word authorWord;
+    StringToWordLocal(loginID, &authorWord); 
+    
+    Word timestampWord = generateTimestampWord();
+    
+    AddressComment newComment = CreateComment(
+        new_id,
+        authorWord,
+        contentWord,
+        timestampWord
+    );
+
+    if (newComment == NULL) {
+        printf("Gagal membuat komentar. Memori penuh.\n");
+        return;
+    }
+
+    /* 8. Masukkan Komentar ke CommentTree */
+    InsertComment(&currentPost->comments, parent_id, newComment);
+
+    printf("Berhasil membuat komentar baru dengan ID %d pada post [%s]!", new_id, post_id);
+    if (parent_id != ROOT_ID) {
+        printf(" Membalas komentar #%d.\n", parent_id);
+    } else {
+        printf("\n");
     }
 }

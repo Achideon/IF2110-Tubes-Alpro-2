@@ -4,5 +4,6 @@
 void commandPost();
 void commandViewPost();
 void commandDeletePost();
+void commandComment();
 
 #endif 

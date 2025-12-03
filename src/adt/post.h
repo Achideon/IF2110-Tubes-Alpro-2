@@ -3,6 +3,8 @@
 
 #include <stdio.h>
 #include <time.h>
+#include "comment.h"
+#include "user.h"
 
 #define MAX_TITLE_LEN 256
 #define MAX_CONTENT_LEN 1024
@@ -16,6 +18,7 @@ typedef struct {
     time_t created_at;
     int upvotes;
     int downvotes;
+    CommentTree comments;
 } Post;
 
 void CreatePost(
@@ -28,8 +31,11 @@ void CreatePost(
 );
 
 /* Utility */
-void UpvotePost(Post *p);
-void DownvotePost(Post *p);
-void PrintPostDetail(Post p);
+void addUpvotePost(Post *p);
+void addDownvotePost(Post *p);
+void removeUpvotePost(Post *p);
+void removeDownvotePost(Post *p);
+void PrintPostDetail(Post p, ListUser *L);
+
 
 #endif
