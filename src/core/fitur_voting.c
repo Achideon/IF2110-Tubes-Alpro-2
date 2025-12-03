@@ -4,14 +4,8 @@
    VOTING POST
    ---------------------------------------------------------- */
 
-int upvotePost(const char *user_id, const char *post_id)
+void upvotePost(const char *user_id, const char *post_id)
 {
-    if (!isUserLoggedIn(user_id))
-    {
-        printf("Anda belum login! Silakan login terlebih dahulu untuk mengakses fitur ini.\n");
-        return;
-    }
-
     PostAddress post_node = SearchPostByID(posts, (char *)post_id);
     if (post_node == NULL)
     {
@@ -69,14 +63,8 @@ int upvotePost(const char *user_id, const char *post_id)
     }
 }
 
-int downvotePost(const char *user_id, const char *post_id)
+void downvotePost(const char *user_id, const char *post_id)
 {
-    if (!isUserLoggedIn(user_id))
-    {
-        printf("Anda belum login! Silakan login terlebih dahulu untuk mengakses fitur ini.\n");
-        return;
-    }
-
     PostAddress post_node = SearchPostByID(posts, (char *)post_id);
     if (post_node == NULL)
     {
@@ -134,14 +122,8 @@ int downvotePost(const char *user_id, const char *post_id)
     }
 }
 
-int undoVotePost(const char *user_id, const char *post_id)
+void undoVotePost(const char *user_id, const char *post_id)
 {
-    if (!isUserLoggedIn(user_id))
-    {
-        printf("Anda belum login! Silakan login terlebih dahulu untuk mengakses fitur ini.\n");
-        return;
-    }
-
     PostAddress post_node = SearchPostByID(posts, (char *)post_id);
     if (post_node == NULL)
     {
@@ -226,14 +208,8 @@ void handleUndoVotePost()
    ---------------------------------------------------------- */
 
 /*
-int upvoteComment(const char *user_id, const char *post_id, const char *comment_id)
+void upvoteComment(const char *user_id, const char *post_id, const char *comment_id)
 {
-    if (!isUserLoggedIn(user_id))
-    {
-        printf("Anda belum login! Silakan login terlebih dahulu untuk mengakses fitur ini.\n");
-        return;
-    }
-
     PostAddress post_node = SearchPostByID(posts, (char *)post_id);
     if (post_node == NULL)
     {
@@ -298,14 +274,8 @@ int upvoteComment(const char *user_id, const char *post_id, const char *comment_
     }
 }
 
-int downvoteComment(const char *user_id, const char *post_id, const char *comment_id)
+void downvoteComment(const char *user_id, const char *post_id, const char *comment_id)
 {
-    if (!isUserLoggedIn(user_id))
-    {
-        printf("Anda belum login! Silakan login terlebih dahulu untuk mengakses fitur ini.\n");
-        return;
-    }
-
     PostAddress post_node = SearchPostByID(posts, (char *)post_id);
     if (post_node == NULL)
     {
@@ -370,14 +340,8 @@ int downvoteComment(const char *user_id, const char *post_id, const char *commen
     }
 }
 
-int undoVoteComment(const char *user_id, const char *post_id, const char *comment_id)
+void undoVoteComment(const char *user_id, const char *post_id, const char *comment_id)
 {
-    if (!isUserLoggedIn(user_id))
-    {
-        printf("Anda belum login! Silakan login terlebih dahulu untuk mengakses fitur ini.\n");
-        return;
-    }
-
     PostAddress post_node = SearchPostByID(posts, (char *)post_id);
     if (post_node == NULL)
     {
