@@ -133,72 +133,70 @@ boolean removeFollowing(Social *s, char *following_id){
     return false;
 }
 
-// Merekomendasikan teman berdasarkan followers of followers
-SocialList FriendRecommendation(SocialList socialList, char *user_id){
-    SocialList recommendations;
-    createSocialList(&recommendations);
-
-    Social *userSocial = searchSocialByUserID(socialList, user_id);
-    if (userSocial == NULL){
-        return recommendations;
-    }
-
-    FollowAddress follower = userSocial->followers;
-    while (follower != NULL){
-        Social *followerSocial = searchSocialByUserID(socialList, follower->user_id);
-        if (followerSocial != NULL){
-            FollowAddress fof = followerSocial->followers;
-            while (fof != NULL){
-                if (!isStringSame(fof->user_id, user_id) && 
-                    searchSocialByUserID(recommendations, fof->user_id) == NULL){
-                    insertLastSocialUser(&recommendations, fof->user_id);
-                }
-                fof = fof->next;
-            }
-        }
-        follower = follower->next;
-    }
-    return recommendations;
-}
-
 // Fungsi untuk mengikuti user lain
-void Follow(SocialList socialList, char *targetID, char *loginID){
-    Social *userSocial = searchSocialByUserID(socialList, loginID);
-    Social *targetSocial = searchSocialByUserID(socialList, targetID);
-    User targetUser = getUserByID(*users, targetID);
-
-    if (userSocial == NULL || targetSocial == NULL){
-        printf("Gagal mengikuti user %s. User tidak ditemukan.\n", targetUser.username);
+void follow(SocialList socialList, char *targetUsername, char *loginID){
+    if (isUserLoggedIn() == false){
+        printf("Gagal mengikuti user. Silakan login terlebih dahulu.\n");
         return;
     }
 
-    if (isFollowing(userSocial, targetID)) {
+    User targetUser = getUserByUsername(*users, targetUsername);
+
+    if (targetUser.userID[0] == '\0'){
+        printf("Gagal mengikuti user. User tidak ditemukan.\n");
+        return;
+    }
+    
+    Social *userSocial = searchSocialByUserID(socialList, loginID);
+    Social *targetSocial = searchSocialByUserID(socialList, targetUser.userID);
+
+    if (userSocial ==NULL)
+    {
+        insertLastSocialUser(&socialList, loginID);
+        userSocial = searchSocialByUserID(socialList, loginID);
+    }
+    
+    if (targetSocial == NULL){
+        insertLastSocialUser(&socialList, targetUser.userID);
+        targetSocial = searchSocialByUserID(socialList, targetUser.userID);
+    }
+    
+    if (isFollowing(userSocial, targetUser.userID)) {
         printf("Anda sudah mengikuti user %s.\n", targetUser.username);
         return;
     }
 
-    addFollowing(userSocial, targetID);
+    addFollowing(userSocial, targetUser.userID);
     addFollower(targetSocial, loginID);
     printf("Anda sekarang mengikuti user %s.\n", targetUser.username);
 }
 
 // Fungsi untuk berhenti mengikuti user lain
-void Unfollow(SocialList socialList, char *targetID, char *loginID){
-    Social *userSocial = searchSocialByUserID(socialList, loginID);
-    Social *targetSocial = searchSocialByUserID(socialList, targetID);
-    User targetUser = getUserByID(*users, targetID);
+void unfollow(SocialList socialList, char *targetUsername, char *loginID){
+    if (isUserLoggedIn() == false){
+        printf("Gagal berhenti mengikuti user. Silakan login terlebih dahulu.\n");
+        return;
+    }
+    User targetUser = getUserByUsername(*users, targetUsername);
+    if (targetUser.userID[0] == '\0'){
+        printf("Gagal berhenti mengikuti user. User tidak ditemukan.\n");
+        return;
+    }
 
+    Social *userSocial = searchSocialByUserID(socialList, loginID);
+    Social *targetSocial = searchSocialByUserID(socialList, targetUser.userID);
+    
     if (userSocial == NULL || targetSocial == NULL){
         printf("Gagal berhenti mengikuti user %s. User tidak ditemukan.\n", targetUser.username);
         return;
     }
-
-    if (!isFollowing(userSocial, targetID)) {
+    
+    if (!isFollowing(userSocial, targetUser.userID)) {
         printf("Anda tidak mengikuti user %s.\n", targetUser.username);
         return;
     }
 
-    removeFollowing(userSocial, targetID);
+    removeFollowing(userSocial, targetUser.userID);
     removeFollower(targetSocial, loginID);
     printf("Anda berhenti mengikuti user %s.\n", targetUser.username);
 }
@@ -220,10 +218,36 @@ void printFollowers(FollowAddress followers){
         return;
     }
     FollowAddress temp = followers;
+    int i = 1;
     while (temp != NULL){
-        printf("  - %s\n", temp->user_id);
+        User tempUser = getUserByID(*users, temp->user_id);
+        printf("  %d. %s\n", i, tempUser.username);
         temp = temp->next;
+        i++;
     }
+}
+
+void follower(char *username){
+    if (isUserLoggedIn() == false){
+        printf("Gagal menampilkan followers. Silakan login terlebih dahulu.\n");
+        return;
+    }
+
+    User targetUser;
+    targetUser = getUserByUsername(*users, username);
+    if(targetUser.userID[0] == '\0'){
+        printf("Gagal menampilkan followers. User tidak ditemukan.\n");
+        return;
+    }
+
+    Social *userSocial = searchSocialByUserID(socialList, targetUser.userID);
+    if (userSocial == NULL){
+        printf("User %s tidak memiliki followers.\n", targetUser.username);
+        return;
+    }
+    
+    printf("Followers dari user %s:\n", targetUser.username);
+    printFollowers(userSocial->followers);
 }
 
 // Mencetak daftar following
@@ -233,12 +257,158 @@ void printFollowing(FollowAddress following){
         return;
     }
     FollowAddress temp = following;
+    int i = 1;
     while (temp != NULL){
-        printf("  - %s\n", temp->user_id);
+        User tempUser = getUserByID(*users, temp->user_id);
+        printf("  %d. %s\n", i, tempUser.username);
         temp = temp->next;
+        i++;
     }
 }
 
+// Menampilkan following dari user tertentu 
+void following(char *username){
+    if (isUserLoggedIn() == false){
+        printf("Gagal menampilkan following. Silakan login terlebih dahulu.\n");
+        return;
+    }
+    User targetUser = getUserByUsername(*users, username);
+    if(targetUser.userID[0] == '\0'){
+        printf("Gagal menampilkan following. User tidak ditemukan.\n");
+        return;
+    }
+
+    Social *userSocial = searchSocialByUserID(socialList, targetUser.userID);
+    if (userSocial == NULL){
+        printf("User %s tidak mengikuti siapapun.\n", targetUser.username);
+        return;
+    }
+    
+    printf("Following dari user %s:\n", targetUser.username);
+    printFollowing(userSocial->following);
+}
+
+
+
+// Helper queue pop for BFS
+static boolean dequeueSocialUser(SocialList *list, char *user_id){
+    if (list == NULL || isSocialListEmpty(*list)){
+        return false;
+    }
+
+    SocialAddress first = *list;
+    copyString(user_id, first->info.user_id);
+    *list = first->next;
+    free(first);
+    return true;
+}
+// Fitur untuk Following Recommendation (BONUS)
+// Merekomendasikan teman berdasarkan followers of followers
+SocialList friendRecommendation(SocialList socialList, char *user_id){
+    SocialList emptyList = NULL;
+    createSocialList(&emptyList);
+    
+    if (isUserLoggedIn() == false){
+        printf("Gagal merekomendasikan teman. Silakan login terlebih dahulu.\n");
+        return emptyList;
+    }
+
+    SocialList recommendations = NULL;
+    createSocialList(&recommendations);
+    
+    Social *userSocial = searchSocialByUserID(socialList, user_id);
+    if (userSocial == NULL){
+        return recommendations;
+    }
+
+    SocialList visited = NULL;
+    SocialList queue = NULL;
+    createSocialList(&visited);
+    createSocialList(&queue);
+    
+    insertLastSocialUser(&visited, user_id);
+    insertLastSocialUser(&queue, user_id);
+    
+    char current_id[8];
+    while (dequeueSocialUser(&queue, current_id)){
+        Social *current = searchSocialByUserID(socialList, current_id);
+        if (current == NULL){
+            continue;
+        }
+        
+        FollowAddress neighbor = current->following;
+        while (neighbor != NULL){
+            if (searchSocialByUserID(visited, neighbor->user_id) == NULL){
+                insertLastSocialUser(&visited, neighbor->user_id);
+                insertLastSocialUser(&queue, neighbor->user_id);
+            }
+            
+            if (!isStringSame(neighbor->user_id, user_id) &&
+            !isFollowing(userSocial, neighbor->user_id) &&
+            searchSocialByUserID(recommendations, neighbor->user_id) == NULL){
+                insertLastSocialUser(&recommendations, neighbor->user_id);
+            }
+            
+            neighbor = neighbor->next;
+        }
+    }
+    
+    return recommendations;
+}
+
+// Hitung Mutual Connection untuk rekomendasi teman
+int countMutualConnections(SocialList socialList, char *user_id, char *target_id){
+    Social *userSocial = searchSocialByUserID(socialList, user_id);
+    Social *targetSocial = searchSocialByUserID(socialList, target_id);
+    if (userSocial == NULL || targetSocial == NULL){
+        return 0;
+    }
+    
+    int mutualCount = 0;
+    FollowAddress userFollower = userSocial->followers;
+    while (userFollower != NULL){
+        if (isFollower(targetSocial, userFollower->user_id)){
+            mutualCount++;
+        }
+        userFollower = userFollower->next;
+    }
+    return mutualCount;
+}
+
+// Fungsi untuk apakah user sudah terkoneksi
+boolean isConnected(SocialList socialList, char *user_id, char *target_id){
+    Social *userSocial = searchSocialByUserID(socialList, user_id);
+    if (userSocial == NULL){
+        return false;
+    }
+    
+    FollowAddress follower = userSocial->followers;
+    while (follower != NULL){
+        if (isStringSame(follower->user_id, target_id)){
+            return true;
+        }
+        follower = follower->next;
+    }
+    return false;
+}
+
+// Output rekomendasi teman dengan mutual connection
+void printFriendRecommendations(SocialList socialList, char *user_id){
+    SocialList recommendations = friendRecommendation(socialList, user_id);
+    if (isSocialListEmpty(recommendations)){
+        printf("Tidak ada rekomendasi teman saat ini.\n");
+        return;
+    }
+    
+    printf("Rekomendasi Teman untuk Anda:\n");
+    SocialAddress temp = recommendations;
+    while (temp != NULL){
+        int mutualConnections = countMutualConnections(socialList, user_id, temp->info.user_id);
+        User recommendedUser = getUserByID(*users, temp->info.user_id);
+        printf("- %s (Mutual Connections: %d)\n", recommendedUser.username, mutualConnections);
+        temp = temp->next;
+    }
+}
 boolean isFollower(Social *s, char *follower_id){
     FollowAddress temp = s->followers;
     while (temp != NULL){

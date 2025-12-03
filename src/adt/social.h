@@ -68,13 +68,19 @@ boolean isFollowing(Social *s, char *following_id);
 boolean isFollower(Social *s, char *follower_id);
 
 // Merekomendasikan teman berdasarkan followers of followers
-SocialList FriendRecommendation(SocialList socialList, char *user_id);
+SocialList friendRecommendation(SocialList socialList, char *user_id);
 
 // Fungsi untuk mengikuti user lain
-void Follow(SocialList socialList, char *user_id, char *loginID);
+void follow(SocialList socialList, char *user_id, char *loginID);
 
 // Fungsi untuk berhenti mengikuti user lain
-void Unfollow(SocialList socialList, char *user_id, char *loginID);
+void unfollow(SocialList socialList, char *user_id, char *loginID);
+
+// Fungsi untuk menampilkan followers dari user tertentu
+void follower(char *username);
+
+// Fungsi untuk menampilkan following dari user tertentu
+void following(char *username);
 
 // Mencetak detail sosial user
 void printSocialDetail(Social s);

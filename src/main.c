@@ -56,18 +56,39 @@ int main() {
         else if(IsSameWord(command, "LOGOUT\0")){
             logout(*users);
         }
-        // QUIT
+        else if(IsSameWord(command, "SAVE\0")){
+            saveData();
+            printf("Data berhasil disimpan!\n");
+        }else if(IsSameWord(command, "FOLLOW\0")){
+            ADVWORD();
+            char targetUsername[NMax];
+            WordToString(currentWord, targetUsername);
+            follow(socialList, targetUsername, loginID);
+        }else if(IsSameWord(command, "UNFOLLOW\0")){
+            ADVWORD();
+            char targetUsername[NMax];
+            WordToString(currentWord, targetUsername);
+            unfollow(socialList, targetUsername, loginID);
+        } else if(IsSameWord(command, "FOLLOWER\0")){
+            ADVWORD();
+            char targetUsername[NMax];
+            WordToString(currentWord, targetUsername);
+            follower(targetUsername);
+        } else if(IsSameWord(command, "FOLLOWING\0")){
+            ADVWORD();
+            char targetUsername[NMax];
+            WordToString(currentWord, targetUsername);
+            following(targetUsername);
+        }
         else if(IsSameWord(command, "QUIT\0")){
             printf("Quitting the program...\n");
             running = false;
-        }else if(IsSameWord(command, "SAVE\0")){
-            saveData();
-            printf("Data berhasil disimpan!\n");
-        }
+
         // ERROR-HANDLING
-        else{
+        }else{
             printf("Command tidak terdaftar!\n");
         }
+        
     }
     return 0;
 }
