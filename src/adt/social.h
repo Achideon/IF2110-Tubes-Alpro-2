@@ -33,6 +33,12 @@ typedef SocialAddress SocialList;
 #define SOCIAL_FOLLOWING(s) (s).following
 #define SOCIAL_NEXT(s) (s).next
 
+#include "social.h"
+#include <stdlib.h>
+#include <stdio.h>
+#include "../utils/string.h"
+#include "../adt/user.h"
+#include "../core/load.h"
 
 // Membuat list sosial kosong
 void createSocialList(SocialList *list);
@@ -60,35 +66,45 @@ boolean removeFollower(Social *s, char *follower_id);
 
 // Menghapus following dari user sosial
 boolean removeFollowing(Social *s, char *following_id);
-
-// Cek apakah user sosial mengikuti user lain 
-boolean isFollowing(Social *s, char *following_id);
-
-// Cek apakah user sosial diikuti oleh user lain
-boolean isFollower(Social *s, char *follower_id);
-
-// Merekomendasikan teman berdasarkan followers of followers
-SocialList friendRecommendation(SocialList socialList, char *user_id);
-
 // Fungsi untuk mengikuti user lain
-void follow(SocialList socialList, Word targetUsername, char *loginID);
+void follow(Word targetUsername, char *loginID);
 
 // Fungsi untuk berhenti mengikuti user lain
-void unfollow(SocialList socialList, Word targetUsername, char *loginID);
-
-// Fungsi untuk menampilkan followers dari user tertentu
-void follower(Word targetUsername);
-
-// Fungsi untuk menampilkan following dari user tertentu
-void following(Word targetUsername);
+void unfollow(Word targetUsername, char *loginID);
 
 // Mencetak detail sosial user
 void printSocialDetail(Social s);
-
 // Mencetak daftar followers
 void printFollowers(FollowAddress followers);
 
+void follower(Word targetUsername);
+
 // Mencetak daftar following
 void printFollowing(FollowAddress following);
+
+// Menampilkan following dari user tertentu 
+void following(Word targetUsername);
+
+
+
+// Helper queue pop for BFS
+static boolean dequeueSocialUser(SocialList *list, char *user_id);
+
+// Fitur untuk Following Recommendation (BONUS)
+// Merekomendasikan teman berdasarkan followers of followers
+SocialList friendRecommendation(char *user_id);
+
+// Hitung Mutual Connection untuk rekomendasi teman
+int countMutualConnections(char *user_id, char *target_id);
+
+// Fungsi untuk apakah user sudah terkoneksi
+boolean isConnected(char *user_id, char *target_id);
+
+// Output rekomendasi teman dengan mutual connection
+void printFriendRecommendations(char *user_id);
+
+boolean isFollower(Social *s, char *follower_id);
+
+boolean isFollowing(Social *s, char *following_id);
 
 #endif

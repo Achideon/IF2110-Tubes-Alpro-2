@@ -61,10 +61,10 @@ int main() {
             printf("Data berhasil disimpan!\n");
         }else if(IsSameWord(command, "FOLLOW\0")){
             ADVWORD();
-            follow(socialList, currentWord, loginID);
+            follow(currentWord, loginID);
         }else if(IsSameWord(command, "UNFOLLOW\0")){
             ADVWORD();
-            unfollow(socialList, currentWord, loginID);
+            unfollow(currentWord, loginID);
         } else if(IsSameWord(command, "FOLLOWER\0")){
             ADVWORD();
             follower(currentWord);
