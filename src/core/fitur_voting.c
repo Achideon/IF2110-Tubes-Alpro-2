@@ -4,7 +4,7 @@
    VOTING POST
    ---------------------------------------------------------- */
 
-void upvotePost(const char *user_id, const char *post_id)
+void upvotePost(const char *post_id)
 {
     PostAddress post_node = SearchPostByID(posts, (char *)post_id);
     if (post_node == NULL)
@@ -14,13 +14,13 @@ void upvotePost(const char *user_id, const char *post_id)
     }
 
     Post current_post = PL_INFO(post_node);
-    if (isStringSame(current_post.author_id, user_id) == 0)
+    if (isStringSame(current_post.author_id, loginID) == 0)
     {
         printf("Anda tidak dapat memberikan vote pada post Anda sendiri!\n");
         return;
     }
 
-    VoteNode *existing_vote = findVote(*votes, user_id, POST, post_id);
+    VoteNode *existing_vote = findVote(*votes, loginID, POST, post_id);
 
     if (existing_vote != NULL)
     {
@@ -44,7 +44,7 @@ void upvotePost(const char *user_id, const char *post_id)
     }
     else // Belum pernah vote
     {
-        VoteNode *new_vote_node = newVote(user_id, POST, post_id, UPVOTE);
+        VoteNode *new_vote_node = newVote(loginID, POST, post_id, UPVOTE);
 
         if (new_vote_node == NULL)
         {
@@ -63,7 +63,7 @@ void upvotePost(const char *user_id, const char *post_id)
     }
 }
 
-void downvotePost(const char *user_id, const char *post_id)
+void downvotePost(const char *post_id)
 {
     PostAddress post_node = SearchPostByID(posts, (char *)post_id);
     if (post_node == NULL)
@@ -73,13 +73,13 @@ void downvotePost(const char *user_id, const char *post_id)
     }
 
     Post current_post = PL_INFO(post_node);
-    if (isStringSame(current_post.author_id, user_id) == 0)
+    if (isStringSame(current_post.author_id, loginID) == 0)
     {
         printf("Anda tidak dapat memberikan vote pada post Anda sendiri!\n");
         return;
     }
 
-    VoteNode *existing_vote = findVote(*votes, user_id, POST, post_id);
+    VoteNode *existing_vote = findVote(*votes, loginID, POST, post_id);
 
     if (existing_vote != NULL)
     {
@@ -95,7 +95,7 @@ void downvotePost(const char *user_id, const char *post_id)
             removeUpvotePost(&current_post);
             addDownvotePost(&current_post);
 
-            addUserKarma(user_id, -2);
+            addUserKarma(loginID, -2);
 
             printf("Vote Anda pada post [%s] berhasil diubah menjadi downvote.\n", post_id);
             return;
@@ -103,7 +103,7 @@ void downvotePost(const char *user_id, const char *post_id)
     }
     else // Belum pernah vote
     {
-        VoteNode *new_vote_node = newVote(user_id, POST, post_id, UPVOTE);
+        VoteNode *new_vote_node = newVote(loginID, POST, post_id, UPVOTE);
 
         if (new_vote_node == NULL)
         {
@@ -115,14 +115,14 @@ void downvotePost(const char *user_id, const char *post_id)
 
         addDownvotePost(&current_post);
 
-        addUsereKarma(user_id, -1);
+        addUsereKarma(loginID, -1);
 
         printf("Anda berhasil memberikan downvote pada post [%s].\n", post_id);
         return;
     }
 }
 
-void undoVotePost(const char *user_id, const char *post_id)
+void undoVotePost(const char *post_id)
 {
     PostAddress post_node = SearchPostByID(posts, (char *)post_id);
     if (post_node == NULL)
@@ -131,16 +131,16 @@ void undoVotePost(const char *user_id, const char *post_id)
         return;
     }
 
-    if (isStringSame(PL_INFO(post_node).author_id, user_id) == 0)
+    if (isStringSame(PL_INFO(post_node).author_id, loginID) == 0)
     {
         printf("Anda tidak dapat memberikan vote pada post Anda sendiri!\n");
         return;
     }
 
-    VoteNode *existing_vote = findVote(*votes, user_id, POST, post_id);
+    VoteNode *existing_vote = findVote(*votes, loginID, POST, post_id);
     VoteType vote_type = existing_vote->vote_type;
 
-    deleteVoteByParameters(votes, user_id, POST, post_id);
+    deleteVoteByParameters(votes, loginID, POST, post_id);
 
     if (vote_type == UPVOTE)
     {
@@ -208,7 +208,7 @@ void handleUndoVotePost()
    ---------------------------------------------------------- */
 
 /*
-void upvoteComment(const char *user_id, const char *post_id, const char *comment_id)
+void upvoteComment(const char *post_id, const char *comment_id)
 {
     PostAddress post_node = SearchPostByID(posts, (char *)post_id);
     if (post_node == NULL)
@@ -225,13 +225,13 @@ void upvoteComment(const char *user_id, const char *post_id, const char *comment
     }
 
     Comment current_comment = CL_INFO(comment_node);
-    if (isStringSame(current_comment->author_id, user_id) == 0)
+    if (isStringSame(current_comment->author_id, loginID) == 0)
     {
         printf("Anda tidak dapat memberikan vote pada komentar Anda sendiri!\n");
         return;
     }
 
-    VoteNode *existing_vote = findVote(*votes, user_id, COMMENT, comment_id);
+    VoteNode *existing_vote = findVote(*votes, loginID, COMMENT, comment_id);
 
     if (existing_vote != NULL)
     {
@@ -255,7 +255,7 @@ void upvoteComment(const char *user_id, const char *post_id, const char *comment
     }
     else // Belum pernah vote
     {
-        VoteNode *new_vote_node = newVote(user_id, POST, post_id, UPVOTE);
+        VoteNode *new_vote_node = newVote(loginID, POST, post_id, UPVOTE);
 
         if (new_vote_node == NULL)
         {
@@ -274,7 +274,7 @@ void upvoteComment(const char *user_id, const char *post_id, const char *comment
     }
 }
 
-void downvoteComment(const char *user_id, const char *post_id, const char *comment_id)
+void downvoteComment(const char *post_id, const char *comment_id)
 {
     PostAddress post_node = SearchPostByID(posts, (char *)post_id);
     if (post_node == NULL)
@@ -291,13 +291,13 @@ void downvoteComment(const char *user_id, const char *post_id, const char *comme
     }
 
     Comment current_comment = CL_INFO(comment_node);
-    if (isStringSame(current_comment->author_id, user_id) == 0)
+    if (isStringSame(current_comment->author_id, loginID) == 0)
     {
         printf("Anda tidak dapat memberikan vote pada komentar Anda sendiri!\n");
         return;
     }
 
-    VoteNode *existing_vote = findVote(*votes, user_id, COMMENT, comment_id);
+    VoteNode *existing_vote = findVote(*votes, loginID, COMMENT, comment_id);
 
     if (existing_vote != NULL)
     {
@@ -313,7 +313,7 @@ void downvoteComment(const char *user_id, const char *post_id, const char *comme
             removeUpvoteComment(&current_comment);
             addDownvoteComment(&current_comment);
 
-            addUserKarma(user_id, -2);
+            addUserKarma(loginID, -2);
 
             printf("Vote Anda pada komentar #%s post [%s] berhasil diubah menjadi downvote.\n", comment_id, post_id);
             return;
@@ -321,7 +321,7 @@ void downvoteComment(const char *user_id, const char *post_id, const char *comme
     }
     else // Belum pernah vote
     {
-        VoteNode *new_vote_node = newVote(user_id, POST, post_id, UPVOTE);
+        VoteNode *new_vote_node = newVote(loginID, POST, post_id, UPVOTE);
 
         if (new_vote_node == NULL)
         {
@@ -340,7 +340,7 @@ void downvoteComment(const char *user_id, const char *post_id, const char *comme
     }
 }
 
-void undoVoteComment(const char *user_id, const char *post_id, const char *comment_id)
+void undoVoteComment(const char *post_id, const char *comment_id)
 {
     PostAddress post_node = SearchPostByID(posts, (char *)post_id);
     if (post_node == NULL)
@@ -356,16 +356,16 @@ void undoVoteComment(const char *user_id, const char *post_id, const char *comme
         return;
     }
 
-    if (isStringSame(comment->author_id, user_id) == 0)
+    if (isStringSame(comment->author_id, loginID) == 0)
     {
         printf("Anda tidak dapat memberikan vote pada komentar Anda sendiri!\n");
         return;
     }
 
-    VoteNode *existing_vote = findVote(*votes, user_id, COMMENT, comment_id);
+    VoteNode *existing_vote = findVote(*votes, loginID, COMMENT, comment_id);
     VoteType vote_type = existing_vote->vote_type;
 
-    deleteVoteByParameters(votes, user_id, POST, post_id);
+    deleteVoteByParameters(votes, loginID, POST, post_id);
 
     if (VoteType == UPVOTE)
     {

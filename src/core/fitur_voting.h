@@ -17,15 +17,15 @@ extern Word currentWord;
    VOTING POST
    ---------------------------------------------------------- */
 
-int upvotePost(const char *user_id, const char *post_id);
+int upvotePost(const char *post_id);
 /* I.S.: user_id dan post_id valid.
    F.S.: vote ditambahkan atau diubah menjadi upvote dan counter diperbarui. */
 
-int downvotePost(const char *user_id, const char *post_id);
+int downvotePost(const char *post_id);
 /* I.S.: user_id dan post_id valid.
    F.S.: vote ditambahkan atau diubah menjadi downvote dan counter diperbarui. */
 
-int undoVotePost(const char *user_id, const char *post_id);
+int undoVotePost(const char *post_id);
 /* I.S.: user_id dan post_id valid.
    F.S.: vote dihapus jika ada dan counter dikembalikan. */
 
@@ -49,15 +49,15 @@ void handleUndoVotePost();
    VOTING COMMENT
    ---------------------------------------------------------- */
 
-int upvoteComment(const char *user_id, const char *post_id, const char *comment_id);
+int upvoteComment(const char *post_id, const char *comment_id);
 /* I.S.: user_id, post_id, comment_id valid.
    F.S.: vote ditambahkan atau diubah menjadi upvote dan counter diperbarui. */
 
-int downvoteComment(const char *user_id, const char *post_id, const char *comment_id);
+int downvoteComment(const char *post_id, const char *comment_id);
 /* I.S.: user_id, post_id, comment_id valid.
    F.S.: vote ditambahkan atau diubah menjadi downvote dan counter diperbarui. */
 
-int undoVoteComment(const char *user_id, const char *post_id, const char *comment_id);
+int undoVoteComment(const char *post_id, const char *comment_id);
 /* I.S.: user_id, post_id, comment_id valid.
    F.S.: vote dihapus jika ada dan counter dikembalikan. */
 
