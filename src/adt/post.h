@@ -1,7 +1,6 @@
 #ifndef POST_H
 #define POST_H
 
-#include <string.h>
 #include <stdio.h>
 #include <time.h>
 
@@ -9,8 +8,8 @@
 #define MAX_CONTENT_LEN 1024
 
 typedef struct {
-    char id[8];               // "POST001"
-    char sub_id[8];           // "SUB001"
+    char id[5];               // "P001"
+    char sub_id[5];           // "S001"
     char author_id[8];        // "USER001"
     char title[MAX_TITLE_LEN];
     char content[MAX_CONTENT_LEN];
