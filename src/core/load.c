@@ -15,14 +15,6 @@
 #include "../utils/helper.h"
 #include "../adt/social.h"
 
-int isDirectoryExist(const char *path) {
-    struct stat st;
-    if (stat(path, &st) == 0) {
-        return S_ISDIR(st.st_mode); 
-    }
-    return 0; 
-}
-
 int loadData(){
     printf("Masukkan nama folder penyimpanan: ");
     STARTWORD();
@@ -51,8 +43,6 @@ int loadData(){
     sprintf(sub_path, "./%s/subgroddit.csv", dir_path);
     sprintf(vote_path, "./%s/voting.csv", dir_path);
     sprintf(social_path, "./%s/social.csv", dir_path);
-
-    createSocialList(&socialList);
     
     loadUser(user_path);
     loadPost(post_path);
@@ -111,7 +101,6 @@ void loadUser(char* full_path){
         }
 
         ADVWORDFILE();
-        insertLastSocialUser(&socialList, newUser.userID);
         insertLastUser(&users, newUser); 
     }
 
@@ -412,7 +401,15 @@ void loadSocial(char* full_path){
         ADVWORDFILE();
 
         Social *s = searchSocialByUserID(socialList, user_id);
+        if(s == NULL){
+            insertLastSocialUser(&socialList, user_id);
+            s = searchSocialByUserID(socialList, user_id);
+        }
         Social *t = searchSocialByUserID(socialList, following_id);
+        if(t == NULL){
+            insertLastSocialUser(&socialList, following_id);
+            t = searchSocialByUserID(socialList, following_id);
+        }
 
         if (s != NULL && t != NULL)
         {
