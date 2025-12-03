@@ -141,11 +141,13 @@ void follow(SocialList socialList, Word targetUsername, char *loginID){
     }
 
     char targetUserID[8];
+    char targetUsernameStr[NMax];
+    WordToString(targetUsername, targetUsernameStr);
     isValidUsername(*users, targetUsername, targetUserID);
     User targetUser = getUserByID(*users, targetUserID);
 
     if (targetUser.userID[0] == '\0'){
-        printf("Gagal mengikuti user. User tidak ditemukan.\n");
+        printf("Gagal mengikuti %s. User tidak ditemukan.\n", targetUsernameStr);
         return;
     }
     
@@ -164,13 +166,13 @@ void follow(SocialList socialList, Word targetUsername, char *loginID){
     }
     
     if (isFollowing(userSocial, targetUser.userID)) {
-        printf("Anda sudah mengikuti user %s.\n", targetUser.username);
+        printf("Anda sudah mengikuti %s.\n", targetUser.username);
         return;
     }
 
     addFollowing(userSocial, targetUser.userID);
     addFollower(targetSocial, loginID);
-    printf("Anda sekarang mengikuti user %s.\n", targetUser.username);
+    printf("Anda berhasil mengikuti %s.\n", targetUser.username);
 }
 
 // Fungsi untuk berhenti mengikuti user lain
@@ -181,10 +183,12 @@ void unfollow(SocialList socialList, Word targetUsername, char *loginID){
     }
 
     char targetUserID[8];
+    char targetUsernameStr[NMax];
+    WordToString(targetUsername, targetUsernameStr);
     isValidUsername(*users, targetUsername, targetUserID);
     User targetUser = getUserByID(*users, targetUserID);
     if (targetUser.userID[0] == '\0'){
-        printf("Gagal berhenti mengikuti user. User tidak ditemukan.\n");
+        printf("Gagal berhenti mengikuti %s. User tidak ditemukan.\n", targetUsernameStr);
         return;
     }
 
@@ -192,18 +196,18 @@ void unfollow(SocialList socialList, Word targetUsername, char *loginID){
     Social *targetSocial = searchSocialByUserID(socialList, targetUser.userID);
     
     if (userSocial == NULL || targetSocial == NULL){
-        printf("Gagal berhenti mengikuti user %s. User tidak ditemukan.\n", targetUser.username);
+        printf("Gagal berhenti mengikuti %s. User tidak ditemukan.\n", targetUsernameStr);
         return;
     }
     
     if (!isFollowing(userSocial, targetUser.userID)) {
-        printf("Anda tidak mengikuti user %s.\n", targetUser.username);
+        printf("Anda tidak mengikuti %s.\n", targetUsernameStr);
         return;
     }
 
     removeFollowing(userSocial, targetUser.userID);
     removeFollower(targetSocial, loginID);
-    printf("Anda berhenti mengikuti user %s.\n", targetUser.username);
+    printf("Anda berhasil berhenti mengikuti user %s.\n", targetUser.username);
 }
 
 // Mencetak detail sosial user
@@ -219,7 +223,7 @@ void printSocialDetail(Social s){
 // Mencetak daftar followers
 void printFollowers(FollowAddress followers){
     if (followers == NULL){
-        printf("  (Tidak ada followers)\n");
+        printf("  (Tidak memiliki pengikut)\n");
         return;
     }
     FollowAddress temp = followers;
@@ -239,27 +243,30 @@ void follower(Word targetUsername){
     }
 
     char targetUserID[8];
+    char targetUsernameStr[NMax];
+    WordToString(targetUsername, targetUsernameStr);
     isValidUsername(*users, targetUsername, targetUserID);
     User targetUser = getUserByID(*users, targetUserID);
+
     if(targetUser.userID[0] == '\0'){
-        printf("Gagal menampilkan followers. User tidak ditemukan.\n");
+        printf("Gagal menampilkan followers. User %s tidak ditemukan.\n", targetUsernameStr);
         return;
     }
 
     Social *userSocial = searchSocialByUserID(socialList, targetUser.userID);
     if (userSocial == NULL){
-        printf("User %s tidak memiliki followers.\n", targetUser.username);
+        printf("%s tidak memiliki followers.\n", targetUsernameStr);
         return;
     }
     
-    printf("Followers dari user %s:\n", targetUser.username);
+    printf("pengikut %s:\n", targetUsernameStr);
     printFollowers(userSocial->followers);
 }
 
 // Mencetak daftar following
 void printFollowing(FollowAddress following){
     if (following == NULL){
-        printf("  (Tidak ada following)\n");
+        printf("  (Tidak mengikuti siapapun)\n");
         return;
     }
     FollowAddress temp = following;
@@ -279,10 +286,13 @@ void following(Word targetUsername){
         return;
     }
     char targetUserID[8];
+    char targetUsernameStr[NMax];
+    WordToString(targetUsername, targetUsernameStr);
     isValidUsername(*users, targetUsername, targetUserID);
     User targetUser = getUserByID(*users, targetUserID);
+
     if(targetUser.userID[0] == '\0'){
-        printf("Gagal menampilkan following. User tidak ditemukan.\n");
+        printf("Gagal menampilkan following. User %s tidak ditemukan.\n", targetUsernameStr);
         return;
     }
 
@@ -292,7 +302,7 @@ void following(Word targetUsername){
         return;
     }
     
-    printf("Following dari user %s:\n", targetUser.username);
+    printf("%s mengikuti:\n", targetUser.username);
     printFollowing(userSocial->following);
 }
 
