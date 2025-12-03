@@ -50,18 +50,23 @@ void createUser(User *user){
 
 // I.S. l harus terdefinisi, dan username unik
 // F.S. Mengeluarkan l di mana pengguna telah membuat akun baru
-void addNewUser(ListUser **l, Word username, Word password){
+void addNewUser(Word username, Word password){
     User newUser;
     createUser(&newUser);
-    UserAddress newNode = insertLastUser(l, newUser);
+    UserAddress newNode = insertLastUser(&users, newUser);
     snprintf(newNode->info.userID, 8, "USER%03d", UL_ID(newNode));
     printf("DEBUG: Assigned userID %s to new user\n", newNode->info.userID);
     WordToString(username, newNode->info.username);
     WordToString(password, newNode->info.password);
 }
 
-boolean isValidUsername(ListUser l, Word username, char *userID){
-    UserAddress Ltemp = &l;
+void addUserKarma(char *userID, int like){
+    User temp = getUserByID(userID);
+    temp.karma += like;
+}
+
+boolean isValidUsername(Word username, char *userID){
+    UserAddress Ltemp = users;
     boolean found = false;
     while (Ltemp != NULL && !found){
         if (IsSameWord(username, Ltemp->info.username)){
@@ -74,8 +79,8 @@ boolean isValidUsername(ListUser l, Word username, char *userID){
     return found;
 }
 
-boolean isValidPassword(ListUser l, Word password, char *userID){
-    UserAddress Ltemp = &l;
+boolean isValidPassword(Word password, char *userID){
+    UserAddress Ltemp = users;
     boolean found = false;
     while (Ltemp != NULL && !found){
         if (isStringSame(Ltemp->info.userID, userID)){ // bakalan diganti sama strcmp buatan
@@ -88,9 +93,9 @@ boolean isValidPassword(ListUser l, Word password, char *userID){
 }
 
 // Mengecek apakah Username yang akan diregister unik
-boolean isUniqueUser(ListUser l, Word username){
+boolean isUniqueUser(Word username){
     char userID[8]; // variabel fake buat simpen userID
-    return !isValidUsername(l, username, userID);
+    return !isValidUsername(username, userID);
 }
 
 // Buat debugging
@@ -121,8 +126,8 @@ void printUserList(UserAddress L) {
     printf("==============================================\n");
 }
 
-User getUserByID(ListUser l, char* userID){
-    UserAddress Ltemp = &l; boolean found = false;
+User getUserByID(char* userID){
+    UserAddress Ltemp = users; boolean found = false;
     while (Ltemp != NULL && !found){
         if (isStringSame(Ltemp->info.userID, userID)){ // bakalan diganti sama strcmp buatan
             found = true;
