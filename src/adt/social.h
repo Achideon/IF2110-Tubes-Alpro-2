@@ -1,7 +1,7 @@
 #ifndef SOCIAL_H
 #define SOCIAL_H
 #include "boolean.h"
-
+#include "mesinkata.h"
 typedef struct FollowNode* FollowAddress;
 
 typedef struct FollowNode 
@@ -71,16 +71,16 @@ boolean isFollower(Social *s, char *follower_id);
 SocialList friendRecommendation(SocialList socialList, char *user_id);
 
 // Fungsi untuk mengikuti user lain
-void follow(SocialList socialList, char *user_id, char *loginID);
+void follow(SocialList socialList, Word targetUsername, char *loginID);
 
 // Fungsi untuk berhenti mengikuti user lain
-void unfollow(SocialList socialList, char *user_id, char *loginID);
+void unfollow(SocialList socialList, Word targetUsername, char *loginID);
 
 // Fungsi untuk menampilkan followers dari user tertentu
-void follower(char *username);
+void follower(Word targetUsername);
 
 // Fungsi untuk menampilkan following dari user tertentu
-void following(char *username);
+void following(Word targetUsername);
 
 // Mencetak detail sosial user
 void printSocialDetail(Social s);

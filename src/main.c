@@ -61,24 +61,16 @@ int main() {
             printf("Data berhasil disimpan!\n");
         }else if(IsSameWord(command, "FOLLOW\0")){
             ADVWORD();
-            char targetUsername[NMax];
-            WordToString(currentWord, targetUsername);
-            follow(socialList, targetUsername, loginID);
+            follow(socialList, currentWord, loginID);
         }else if(IsSameWord(command, "UNFOLLOW\0")){
             ADVWORD();
-            char targetUsername[NMax];
-            WordToString(currentWord, targetUsername);
-            unfollow(socialList, targetUsername, loginID);
+            unfollow(socialList, currentWord, loginID);
         } else if(IsSameWord(command, "FOLLOWER\0")){
             ADVWORD();
-            char targetUsername[NMax];
-            WordToString(currentWord, targetUsername);
-            follower(targetUsername);
+            follower(currentWord);
         } else if(IsSameWord(command, "FOLLOWING\0")){
             ADVWORD();
-            char targetUsername[NMax];
-            WordToString(currentWord, targetUsername);
-            following(targetUsername);
+            following(currentWord);
         }
         else if(IsSameWord(command, "QUIT\0")){
             printf("Quitting the program...\n");

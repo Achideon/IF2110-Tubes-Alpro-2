@@ -134,13 +134,15 @@ boolean removeFollowing(Social *s, char *following_id){
 }
 
 // Fungsi untuk mengikuti user lain
-void follow(SocialList socialList, char *targetUsername, char *loginID){
+void follow(SocialList socialList, Word targetUsername, char *loginID){
     if (isUserLoggedIn() == false){
         printf("Gagal mengikuti user. Silakan login terlebih dahulu.\n");
         return;
     }
 
-    User targetUser = getUserByUsername(*users, targetUsername);
+    char targetUserID[8];
+    isValidUsername(*users, targetUsername, targetUserID);
+    User targetUser = getUserByID(*users, targetUserID);
 
     if (targetUser.userID[0] == '\0'){
         printf("Gagal mengikuti user. User tidak ditemukan.\n");
@@ -172,12 +174,15 @@ void follow(SocialList socialList, char *targetUsername, char *loginID){
 }
 
 // Fungsi untuk berhenti mengikuti user lain
-void unfollow(SocialList socialList, char *targetUsername, char *loginID){
+void unfollow(SocialList socialList, Word targetUsername, char *loginID){
     if (isUserLoggedIn() == false){
         printf("Gagal berhenti mengikuti user. Silakan login terlebih dahulu.\n");
         return;
     }
-    User targetUser = getUserByUsername(*users, targetUsername);
+
+    char targetUserID[8];
+    isValidUsername(*users, targetUsername, targetUserID);
+    User targetUser = getUserByID(*users, targetUserID);
     if (targetUser.userID[0] == '\0'){
         printf("Gagal berhenti mengikuti user. User tidak ditemukan.\n");
         return;
@@ -227,14 +232,15 @@ void printFollowers(FollowAddress followers){
     }
 }
 
-void follower(char *username){
+void follower(Word targetUsername){
     if (isUserLoggedIn() == false){
         printf("Gagal menampilkan followers. Silakan login terlebih dahulu.\n");
         return;
     }
 
-    User targetUser;
-    targetUser = getUserByUsername(*users, username);
+    char targetUserID[8];
+    isValidUsername(*users, targetUsername, targetUserID);
+    User targetUser = getUserByID(*users, targetUserID);
     if(targetUser.userID[0] == '\0'){
         printf("Gagal menampilkan followers. User tidak ditemukan.\n");
         return;
@@ -267,12 +273,14 @@ void printFollowing(FollowAddress following){
 }
 
 // Menampilkan following dari user tertentu 
-void following(char *username){
+void following(Word targetUsername){
     if (isUserLoggedIn() == false){
         printf("Gagal menampilkan following. Silakan login terlebih dahulu.\n");
         return;
     }
-    User targetUser = getUserByUsername(*users, username);
+    char targetUserID[8];
+    isValidUsername(*users, targetUsername, targetUserID);
+    User targetUser = getUserByID(*users, targetUserID);
     if(targetUser.userID[0] == '\0'){
         printf("Gagal menampilkan following. User tidak ditemukan.\n");
         return;
