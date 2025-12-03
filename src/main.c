@@ -12,6 +12,8 @@ ListUser *users = NULL;
 PostAddress posts = NULL;
 SubGrodditList *subgroddits = NULL;
 VoteList *votes = NULL;
+SocialList socialList = NULL;
+
 char loginID[8] = {'\0'};
 
 int main() {
@@ -54,18 +56,31 @@ int main() {
         else if(IsSameWord(command, "LOGOUT\0")){
             logout(*users);
         }
-        // QUIT
+        else if(IsSameWord(command, "SAVE\0")){
+            saveData();
+            printf("Data berhasil disimpan!\n");
+        }else if(IsSameWord(command, "FOLLOW\0")){
+            ADVWORD();
+            follow(socialList, currentWord, loginID);
+        }else if(IsSameWord(command, "UNFOLLOW\0")){
+            ADVWORD();
+            unfollow(socialList, currentWord, loginID);
+        } else if(IsSameWord(command, "FOLLOWER\0")){
+            ADVWORD();
+            follower(currentWord);
+        } else if(IsSameWord(command, "FOLLOWING\0")){
+            ADVWORD();
+            following(currentWord);
+        }
         else if(IsSameWord(command, "QUIT\0")){
             printf("Quitting the program...\n");
             running = false;
-        }else if(IsSameWord(command, "SAVE\0")){
-            saveData();
-            printf("Data berhasil disimpan!\n");
-        }
+
         // ERROR-HANDLING
-        else{
+        }else{
             printf("Command tidak terdaftar!\n");
         }
+        
     }
     return 0;
 }

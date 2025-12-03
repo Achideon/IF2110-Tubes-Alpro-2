@@ -13,6 +13,7 @@
 #include "../adt/voting.h"
 #include "../utils/string.h"
 #include "../utils/helper.h"
+#include "../adt/social.h"
 
 int loadData(){
     printf("Masukkan nama folder penyimpanan: ");
@@ -25,7 +26,7 @@ int loadData(){
     char sub_path[NMax * 2];
     char vote_path[NMax * 2];
     char full_path[NMax * 2];
-
+    char social_path[NMax * 2];
     WordToString(currentWord, file_name);
     // snprintf(dir_path, NMax+6, "../data/%s", file_name); // buat debugging
     snprintf(dir_path, NMax+6, "data/%s", file_name); // buat run di root
@@ -41,11 +42,13 @@ int loadData(){
     sprintf(post_path, "./%s/post.csv", dir_path);
     sprintf(sub_path, "./%s/subgroddit.csv", dir_path);
     sprintf(vote_path, "./%s/voting.csv", dir_path);
+    sprintf(social_path, "./%s/social.csv", dir_path);
     
     loadUser(user_path);
     loadPost(post_path);
     loadSubgroddit(sub_path);
     loadVoting(vote_path);
+    loadSocial(social_path);
     printf("Proses loading berhasil!\n");
     return 1;
 }
@@ -98,7 +101,6 @@ void loadUser(char* full_path){
         }
 
         ADVWORDFILE();
-
         insertLastUser(&users, newUser); 
     }
 
@@ -338,18 +340,18 @@ void loadVoting(char* full_path){
         }
     }
     // printf("endwordfile : %d\n", EndWordFile);
-    // printf("DEBUG: Berhasil memuat %d vote dari %s.\n", voteCount, full_path);
+    // // printf("DEBUG: Berhasil memuat %d vote dari %s.\n", voteCount, full_path);
     
     
-    if (votes == NULL || isVoteListEmpty(*votes)) {
-        // printf("DEBUG_VOTE_PRINT: VoteList kosong atau gagal dimuat.\n");
-        return;
-    }
+    // if (votes == NULL || isVoteListEmpty(*votes)) {
+    //     // printf("DEBUG_VOTE_PRINT: VoteList kosong atau gagal dimuat.\n");
+    //     return;
+    // }
     
     // AddressVote temp = votes->head; 
     // int print_idx = 1;
     
-    // // printf("\n--- DEBUG: Hasil Pemuatan Voting ---\n");
+    // printf("\n--- DEBUG: Hasil Pemuatan Voting ---\n");
     // while (temp != NULL)
     // {
     //     VoteNode *v = temp->info;
@@ -367,8 +369,69 @@ void loadVoting(char* full_path){
     //     print_idx++;
     // }
     // printf("--- Akhir Hasil Pemuatan Voting ---\n");
+    // END DEBUGGING SECTION
 }
 
+void loadSocial(char* full_path){
+    char user_id[8];
+    char following_id[8];
+    int socialCount = 0;
+    STARTWORDFILE(full_path);
+
+    if (EndWordFile)
+    {
+        printf("Peringatan: File social tidak dapat dibaca atau kosong. Skip loading social.\n");
+        return;
+    }
+
+    for (int i = 0; i < 2; i++)
+    {
+        if (!EndWordFile)
+        {
+            ADVWORDFILE();
+        }
+    }
+
+    while (!EndWordFile)
+    {
+        WordToString(currentWord, user_id);
+        ADVWORDFILE();
+
+        WordToString(currentWord, following_id);
+        ADVWORDFILE();
+
+        Social *s = searchSocialByUserID(socialList, user_id);
+        if(s == NULL){
+            insertLastSocialUser(&socialList, user_id);
+            s = searchSocialByUserID(socialList, user_id);
+        }
+        Social *t = searchSocialByUserID(socialList, following_id);
+        if(t == NULL){
+            insertLastSocialUser(&socialList, following_id);
+            t = searchSocialByUserID(socialList, following_id);
+        }
+
+        if (s != NULL && t != NULL)
+        {
+            addFollower(t, user_id);
+            addFollowing(s, following_id);
+        }
+        else
+        {
+            printf("Peringatan: Relasi sosial tidak valid (%s -> %s).\n", user_id, following_id);
+        }
+        socialCount++;
+    }
+
+    // printf("DEBUG: Berhasil memuat %d social dari %s.\n", socialCount, full_path);
+
+    // SocialAddress temp = socialList;
+    // while (temp != NULL)
+    // {
+    //     printSocialDetail(temp->info);
+    //     temp = temp->next;
+    // }
+}
 // int main(){
 //     loadData();
 //     return 0;
