@@ -423,14 +423,14 @@ void loadSocial(char* full_path){
         socialCount++;
     }
 
-    printf("DEBUG: Berhasil memuat %d social dari %s.\n", socialCount, full_path);
+    // printf("DEBUG: Berhasil memuat %d social dari %s.\n", socialCount, full_path);
 
-    SocialAddress temp = socialList;
-    while (temp != NULL)
-    {
-        printSocialDetail(temp->info);
-        temp = temp->next;
-    }
+    // SocialAddress temp = socialList;
+    // while (temp != NULL)
+    // {
+    //     printSocialDetail(temp->info);
+    //     temp = temp->next;
+    // }
 }
 // int main(){
 //     loadData();
