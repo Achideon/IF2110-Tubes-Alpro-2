@@ -12,7 +12,7 @@
 void saveUser(char* dir_path){
     if (users == NULL) return;
     char full_path[NMax * 2];
-    snprintf(full_path, sizeof(full_path), "./%s/user.csv", dir_path);
+    snprintf(full_path, sizeof(full_path), "./data/%s/user.csv", dir_path);
     FILE *f = fopen(full_path, "w");
     if (!f) {
         printf("Gagal membuka file %s untuk menulis.\n", full_path);
@@ -43,7 +43,7 @@ void saveUser(char* dir_path){
 void savePost(char* dir_path){
     if (posts == NULL) return;
     char full_path[NMax * 2];
-    snprintf(full_path, sizeof(full_path), "./%s/post.csv", dir_path);
+    snprintf(full_path, sizeof(full_path), "./data/%s/post.csv", dir_path);
     FILE *f = fopen(full_path, "w");
     if (!f) {
         printf("Gagal membuka file %s untuk menulis.\n", full_path);
@@ -77,7 +77,7 @@ void savePost(char* dir_path){
 void saveSubgroddit(char* dir_path){
     if (subgroddits == NULL || subgroddits->head == NULL) return;
     char full_path[NMax * 2];
-    snprintf(full_path, sizeof(full_path), "./%s/subgroddit.csv", dir_path);
+    snprintf(full_path, sizeof(full_path), "./data/%s/subgroddit.csv", dir_path);
     FILE *f = fopen(full_path, "w");
     if (!f) {
         printf("Gagal membuka file %s untuk menulis.\n", full_path);
@@ -95,7 +95,7 @@ void saveSubgroddit(char* dir_path){
 void saveVoting(char* dir_path){
     if (votes == NULL || votes->head == NULL) return;
     char file_path[NMax * 2];
-    snprintf(file_path, sizeof(file_path), "./%s/voting.csv", dir_path);
+    snprintf(file_path, sizeof(file_path), "./data/%s/voting.csv", dir_path);
     FILE *f = fopen(file_path, "w");
     if (!f) {
         printf("Gagal membuka file %s untuk menulis.\n", file_path);
@@ -117,7 +117,7 @@ void saveVoting(char* dir_path){
 void saveSocial(char* dir_path){
     if (socialList == NULL) return;
     char full_path[NMax * 2];
-    snprintf(full_path, sizeof(full_path), "./%s/social.csv", dir_path);
+    snprintf(full_path, sizeof(full_path), "./data/%s/social.csv", dir_path);
     FILE *f = fopen(full_path, "w");
     if (!f) {
         printf("Gagal membuka file %s untuk menulis.\n", full_path);
@@ -142,8 +142,10 @@ void saveData(){
     STARTWORD();
     WordToString(currentWord, dir_path);
 
+    char full_path[NMax * 2];
     if (!isDirectoryExist(dir_path)) {
-        mkdir(dir_path, 0755);
+        snprintf(full_path, sizeof(full_path), "./data/%s", dir_path);
+        mkdir(full_path, 0755);
         printf("Folder '%s' tidak ditemukan. Folder baru telah dibuat.\n", dir_path);
     }
     saveUser(dir_path);
