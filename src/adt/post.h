@@ -8,9 +8,9 @@
 #define MAX_CONTENT_LEN 1024
 
 typedef struct {
-    char id[5];               // "P001"
-    char sub_id[5];           // "S001"
-    char author_id[8];        // "USER001"
+    char id[10];               // "P001"
+    char sub_id[10];           // "S001"
+    char author_id[10];        // "USER001"
     char title[MAX_TITLE_LEN];
     char content[MAX_CONTENT_LEN];
     time_t created_at;

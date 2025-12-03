@@ -1,0 +1,309 @@
+/* File: src/core/post.c */
+#include <stdio.h>
+#include <stdlib.h>
+#include <time.h>
+#include "post.h"
+
+/* Include ADT */
+#include "../adt/boolean.h"
+#include "../adt/mesinkata.h"
+#include "../adt/post.h"
+#include "../adt/postlist.h"
+#include "../adt/subgroddit.h"
+#include "../adt/subgrodditList.h"
+#include "../adt/user.h"
+#include "../utils/string.h" 
+
+/* GLOBAL VARS */
+extern ListUser *users;             
+extern PostAddress posts;           
+extern SubGrodditList *subgroddits; 
+extern char loginID[8];             
+
+/* Mesin Kata Globals */
+extern Word currentWord; 
+extern boolean EndWord; 
+extern char currentChar; 
+
+/* DUMMY COMMENT LIST (Placeholder) */
+typedef void* CommentList; 
+CommentList GlobalCommentList = NULL; 
+
+/* =========================================================================
+ * HELPER FUNCTIONS
+ * ========================================================================= */
+
+/* Mengubah Word ke String */
+static char* currentWordToString() { 
+    static char result[1024]; 
+    int i;
+    for (i = 0; i < currentWord.Length; i++) {
+        result[i] = currentWord.TabWord[i];
+    }
+    result[i] = '\0';
+    return result;
+}
+
+static void readInputLine(char *buffer, int maxLen) {
+    char *firstWord = currentWordToString();
+    copyString(buffer, firstWord);
+    
+    int idx = stringLength(buffer);
+
+    if (currentChar != '\n' && currentChar != '\r' && currentChar != ';') {
+        if (idx < maxLen - 1) {
+            buffer[idx] = ' ';
+            idx++;
+        }
+    }
+
+    while (currentChar != '\n' && currentChar != '\r' && currentChar != ';') {
+         if (idx < maxLen - 1) {
+             buffer[idx] = currentChar;
+             idx++;
+         }
+         ADV(); 
+    }
+    buffer[idx] = '\0';
+
+    if (currentChar == ';') {
+        ADV(); 
+    }
+}
+
+/* Helper Search & ID Generation */
+boolean getSubGrodditID(SubGrodditList L, char *name, char *outputID) {
+    SubGrodditAddress P = L.head;
+    while (P != NULL) {
+        if (isStringSame(SL_INFO(P).name, name)) { 
+            copyString(outputID, SL_INFO(P).id);
+            return true;
+        }
+        P = SL_NEXT(P);
+    }
+    return false;
+}
+
+boolean getSubGrodditName(SubGrodditList L, char *id, char *outputName) {
+    SubGrodditAddress P = L.head;
+    while (P != NULL) {
+        if (isStringSame(SL_INFO(P).id, id)) {
+            copyString(outputName, SL_INFO(P).name);
+            return true;
+        }
+        P = SL_NEXT(P);
+    }
+    copyString(outputName, "[Unknown]");
+    return false;
+}
+
+boolean getUsername(ListUser *L, char *userID, char *username) {
+    UserAddress P = (UserAddress)L; 
+    while (P != NULL) {
+        if (isStringSame(UL_INFO(P).userID, userID)) {
+            copyString(username, UL_INFO(P).username);
+            return true;
+        }
+        P = UL_NEXT(P);
+    }
+    copyString(username, "[User Not Found]");
+    return false;
+}
+
+boolean isPostExist(PostAddress L, char *post_id) {
+    return SearchPostByID(L, post_id) != NULL;
+}
+
+boolean getPost(PostAddress L, char *post_id, Post *outputPost) {
+    PostAddress P = SearchPostByID(L, post_id);
+    if (P != NULL) {
+        *outputPost = PL_INFO(P); 
+        return true;
+    }
+    return false;
+}
+
+void generatePostId(PostAddress L, char *output) {
+    int max_index = 0;
+    PostAddress P = L;
+    while (P != NULL) {
+        int id_num = (PL_INFO(P).id[1] - '0') * 100 + 
+                     (PL_INFO(P).id[2] - '0') * 10 + 
+                     (PL_INFO(P).id[3] - '0');
+        if (id_num > max_index) max_index = id_num;
+        P = PL_NEXT(P);
+    }
+    int next = max_index + 1;
+
+    output[0] = 'P';
+    output[1] = (char)('0' + (next/100)%10);
+    output[2] = (char)('0' + (next/10)%10);
+    output[3] = (char)('0' + next%10);
+    output[4] = '\0';
+}
+
+void display_comments_recursive(char *postID, int level) {
+    (void)postID; (void)level;
+    printf("    [Komentar belum diimplementasikan]\n");
+}
+
+void deleteCommentsByPost(CommentList *CList, char *postID) {
+    (void)CList; (void)postID;
+}
+
+/* =========================================================================
+ * COMMANDS
+ * ========================================================================= */
+
+void commandPost() {
+    if (loginID[0] == '\0') {
+        printf("Anda harus login terlebih dahulu.\n");
+        return;
+    }
+
+    /* 1. Input Subgroddit */
+    char subgroddit_name[256];
+    printf("Masukkan nama Subgroddit:\n>> ");
+    
+    STARTWORD(); 
+    readInputLine(subgroddit_name, 256);
+
+    char subgroddit_id[10];
+    boolean found = false;
+    if (subgroddits != NULL) {
+        found = getSubGrodditID(*subgroddits, subgroddit_name, subgroddit_id);
+    }
+
+    if (!found) {
+        printf("Subgroddit %s tidak ditemukan.\n", subgroddit_name);
+        return;
+    }
+
+    /* 2. Input Judul */
+    char post_title[256];
+    printf("Masukkan judul post:\n>> ");
+    STARTWORD(); 
+    readInputLine(post_title, 256); 
+
+    if (stringLength(post_title) == 0) {
+        printf("Judul tidak boleh kosong.\n");
+        return;
+    }
+
+    /* 3. Input Konten */
+    char post_content[1024];
+    printf("Masukkan konten post:\n>> ");
+    STARTWORD(); 
+    readInputLine(post_content, 1024);
+
+    if (stringLength(post_content) == 0) {
+        printf("Konten tidak boleh kosong.\n");
+        return;
+    }
+
+    /* 4. Simpan */
+    char new_post_id[10];
+    generatePostId(posts, new_post_id);
+    
+    Post new_post;
+    CreatePost(&new_post, new_post_id, subgroddit_id, loginID, post_title, post_content);
+    InsertLastPost(&posts, new_post);
+    
+    printf("\nPost berhasil dibuat dengan ID: %s di Subgroddit %s!\n", new_post_id, subgroddit_name);
+}
+
+void commandViewPost() {
+    ADVWORD();
+    
+    char post_id[20];
+    copyString(post_id, currentWordToString());
+    int len = stringLength(post_id);
+    if (len > 0 && post_id[len-1] == ';') {
+        post_id[len-1] = '\0';
+    }
+
+    if (post_id[0] == '\0') {
+        printf("Harap masukkan Post ID.\n");
+        return;
+    }
+    
+    if (!isPostExist(posts, post_id)) {
+        printf("Post %s tidak ditemukan.\n", post_id);
+        return;
+    }
+
+    Post p;
+    getPost(posts, post_id, &p);
+    
+    char subName[256];
+    if (subgroddits != NULL) getSubGrodditName(*subgroddits, p.sub_id, subName);
+    else copyString(subName, "Unknown");
+    
+    char author[256];
+    getUsername(users, p.author_id, author);
+    
+    char timeStr[25]; 
+    struct tm *tm_info = localtime(&p.created_at);
+    strftime(timeStr, sizeof(timeStr), "%Y-%m-%d %H:%M:%S", tm_info);
+    
+    printf("═══════════════════════════════════════\n");
+    printf("[%s] %s\n", subName, p.title);
+    printf("oleh: %s (%s)\n", author, timeStr);
+    printf("═══════════════════════════════════════\n");
+    printf("%s\n\n", p.content);
+    printf("↑ %d ↓ %d\n", p.upvotes, p.downvotes);
+    
+    printf("Komentar:\n");
+    display_comments_recursive(post_id, 0); 
+    printf("═══════════════════════════════════════\n");
+}
+
+void commandDeletePost() {
+    if (loginID[0] == '\0') {
+        printf("Anda harus login terlebih dahulu.\n");
+        return;
+    }
+
+    ADVWORD();
+    char post_id[20];
+    copyString(post_id, currentWordToString());
+
+    int len = stringLength(post_id);
+    if (len > 0 && post_id[len-1] == ';') post_id[len-1] = '\0';
+
+    if (post_id[0] == '\0') {
+        printf("Harap masukkan Post ID.\n");
+        return;
+    }
+
+    if (!isPostExist(posts, post_id)) {
+        printf("Post %s tidak ditemukan.\n", post_id);
+        return;
+    }
+
+    Post p;
+    getPost(posts, post_id, &p);
+
+    if (!isStringSame(p.author_id, loginID)) {
+        printf("Gagal: Anda bukan pemilik post ini.\n");
+        return;
+    }
+
+    printf("Anda yakin ingin menghapus post ini (Y/N)? ");
+    STARTWORD(); 
+    char confirm[5];
+    copyString(confirm, currentWordToString());
+    
+    if (stringLength(confirm) > 0 && confirm[stringLength(confirm)-1] == ';') 
+        confirm[stringLength(confirm)-1] = '\0';
+
+    if (!isStringSame(confirm, "Y") && !isStringSame(confirm, "y")) {
+        printf("Dibatalkan.\n");
+        return;
+    }
+
+    deleteCommentsByPost(&GlobalCommentList, post_id); 
+    if (DeletePostByID(&posts, post_id)) {
+        printf("Post %s berhasil dihapus.\n", post_id);
+    }
+}

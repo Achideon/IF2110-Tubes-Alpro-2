@@ -64,7 +64,7 @@ void login(ListUser l){
         if(!isValidPassword(l, password, userID)){
             printf("Password salah! Silahkan coba lagi!");
         } else {
-            printf("Selamat datang di Groddit!");
+            printf("Selamat datang di Groddit!\n");
             copyString(loginID, userID);
         }
     }
