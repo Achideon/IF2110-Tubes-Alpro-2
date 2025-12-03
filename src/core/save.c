@@ -114,6 +114,28 @@ void saveVoting(char* dir_path){
     fclose(f);
 }
 
+void saveSocial(char* dir_path){
+    if (socialList == NULL) return;
+    char full_path[NMax * 2];
+    snprintf(full_path, sizeof(full_path), "./%s/social.csv", dir_path);
+    FILE *f = fopen(full_path, "w");
+    if (!f) {
+        printf("Gagal membuka file %s untuk menulis.\n", full_path);
+        return;
+    }
+    fprintf(f, "user_id,following_id\n");
+    SocialAddress p = socialList;
+    while (p != NULL){
+        FollowAddress follower = p->info.following;
+        while (follower != NULL){
+            fprintf(f, "%s,%s\n", p->info.user_id, follower->user_id);
+            follower = follower->next;
+        }
+        p = p->next;
+    }
+    fclose(f);
+}
+
 void saveData(){
     printf("Masukkan nama folder penyimpanan: ");
     char dir_path[NMax];
@@ -128,5 +150,6 @@ void saveData(){
     savePost(dir_path);
     saveSubgroddit(dir_path);
     saveVoting(dir_path);
+    saveSocial(dir_path);
     return;
 }
