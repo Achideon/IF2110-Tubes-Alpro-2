@@ -101,7 +101,7 @@ int countMutualConnections(char *user_id, char *target_id);
 boolean isConnected(char *user_id, char *target_id);
 
 // Output rekomendasi teman dengan mutual connection
-void printFriendRecommendations(SocialList socialList, char *user_id);
+void printFriendRecommendations(char *user_id);
 
 boolean isFollower(Social *s, char *follower_id);
 

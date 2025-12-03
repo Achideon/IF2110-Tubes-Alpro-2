@@ -407,7 +407,7 @@ boolean isConnected(char *user_id, char *target_id){
 }
 
 // Output rekomendasi teman dengan mutual connection
-void printFriendRecommendations(SocialList socialList, char *user_id){
+void printFriendRecommendations(char *user_id){
     SocialList recommendations = friendRecommendation(user_id);
     if (isSocialListEmpty(recommendations)){
         printf("Tidak ada rekomendasi teman saat ini.\n");
