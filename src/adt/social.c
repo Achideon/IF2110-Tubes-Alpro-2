@@ -1,9 +1,4 @@
 #include "social.h"
-#include <stdlib.h>
-#include <stdio.h>
-#include "../utils/string.h"
-#include "../adt/user.h"
-#include "../core/load.h"
 
 // Membuat list sosial kosong
 void createSocialList(SocialList *list){
@@ -376,7 +371,7 @@ SocialList friendRecommendation(char *user_id){
 }
 
 // Hitung Mutual Connection untuk rekomendasi teman
-int countMutualConnections(SocialList socialList, char *user_id, char *target_id){
+int countMutualConnections(char *user_id, char *target_id){
     Social *userSocial = searchSocialByUserID(socialList, user_id);
     Social *targetSocial = searchSocialByUserID(socialList, target_id);
     if (userSocial == NULL || targetSocial == NULL){
@@ -395,7 +390,7 @@ int countMutualConnections(SocialList socialList, char *user_id, char *target_id
 }
 
 // Fungsi untuk apakah user sudah terkoneksi
-boolean isConnected(SocialList socialList, char *user_id, char *target_id){
+boolean isConnected(char *user_id, char *target_id){
     Social *userSocial = searchSocialByUserID(socialList, user_id);
     if (userSocial == NULL){
         return false;
@@ -422,12 +417,13 @@ void printFriendRecommendations(SocialList socialList, char *user_id){
     printf("Rekomendasi Teman untuk Anda:\n");
     SocialAddress temp = recommendations;
     while (temp != NULL){
-        int mutualConnections = countMutualConnections(socialList, user_id, temp->info.user_id);
+        int mutualConnections = countMutualConnections(user_id, temp->info.user_id);
         User recommendedUser = getUserByID(*users, temp->info.user_id);
         printf("- %s (Mutual Connections: %d)\n", recommendedUser.username, mutualConnections);
         temp = temp->next;
     }
 }
+
 boolean isFollower(Social *s, char *follower_id){
     FollowAddress temp = s->followers;
     while (temp != NULL){
