@@ -134,7 +134,7 @@ boolean removeFollowing(Social *s, char *following_id){
 }
 
 // Fungsi untuk mengikuti user lain
-void follow(SocialList socialList, Word targetUsername, char *loginID){
+void follow(Word targetUsername, char *loginID){
     if (isUserLoggedIn() == false){
         printf("Gagal mengikuti user. Silakan login terlebih dahulu.\n");
         return;
@@ -176,7 +176,7 @@ void follow(SocialList socialList, Word targetUsername, char *loginID){
 }
 
 // Fungsi untuk berhenti mengikuti user lain
-void unfollow(SocialList socialList, Word targetUsername, char *loginID){
+void unfollow(Word targetUsername, char *loginID){
     if (isUserLoggedIn() == false){
         printf("Gagal berhenti mengikuti user. Silakan login terlebih dahulu.\n");
         return;
@@ -187,6 +187,7 @@ void unfollow(SocialList socialList, Word targetUsername, char *loginID){
     WordToString(targetUsername, targetUsernameStr);
     isValidUsername(*users, targetUsername, targetUserID);
     User targetUser = getUserByID(*users, targetUserID);
+
     if (targetUser.userID[0] == '\0'){
         printf("Gagal berhenti mengikuti %s. User tidak ditemukan.\n", targetUsernameStr);
         return;
@@ -322,7 +323,7 @@ static boolean dequeueSocialUser(SocialList *list, char *user_id){
 }
 // Fitur untuk Following Recommendation (BONUS)
 // Merekomendasikan teman berdasarkan followers of followers
-SocialList friendRecommendation(SocialList socialList, char *user_id){
+SocialList friendRecommendation(char *user_id){
     SocialList emptyList = NULL;
     createSocialList(&emptyList);
     
@@ -412,7 +413,7 @@ boolean isConnected(SocialList socialList, char *user_id, char *target_id){
 
 // Output rekomendasi teman dengan mutual connection
 void printFriendRecommendations(SocialList socialList, char *user_id){
-    SocialList recommendations = friendRecommendation(socialList, user_id);
+    SocialList recommendations = friendRecommendation(user_id);
     if (isSocialListEmpty(recommendations)){
         printf("Tidak ada rekomendasi teman saat ini.\n");
         return;
