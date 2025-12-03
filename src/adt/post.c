@@ -7,8 +7,8 @@ void CreatePost(
     char *sub_id,
     char *author_id,
     char *title,
-    char *content
-) {
+    char *content)
+{
     copyString(p->id, post_id);
     copyString(p->sub_id, sub_id);
     copyString(p->author_id, author_id);
@@ -20,16 +20,28 @@ void CreatePost(
     p->downvotes = 0;
 }
 
-void UpvotePost(Post *p) {
+void addUpvotePost(Post *p)
+{
     p->upvotes++;
 }
 
-void DownvotePost(Post *p) {
+void addDownvotePost(Post *p)
+{
     p->downvotes++;
 }
 
+void removeUpvotePost(Post *p)
+{
+    p->upvotes--;
+}
 
-void PrintPostDetail(Post p) {
+void removeDownvotePost(Post *p)
+{
+    p->downvotes--;
+}
+
+void PrintPostDetail(Post p)
+{
     printf("Post ID : %s\n", p.id);
     printf("Sub     : %s\n", p.sub_id);
     printf("Author  : %s\n", p.author_id);
