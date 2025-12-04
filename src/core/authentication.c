@@ -75,6 +75,6 @@ void logout(ListUser l){
         printf("Anda belum login!\n");
         return;
     }
-    printf("Sampai jumpa!");
+    printf("Sampai jumpa!\n");
     loginID[0] = '\0'; // tergantung nanti mau pakai MARK apa
 }

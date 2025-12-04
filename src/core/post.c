@@ -29,10 +29,6 @@ extern char currentChar;
 /* COMMENT GLOBALS & HELPERS */
 static int nextCommentID = 1;
 
-/* DUMMY COMMENT LIST (Placeholder) */
-typedef void* CommentList; 
-CommentList GlobalCommentList = NULL; 
-
 
 /* =========================================================================
  * HELPER FUNCTIONS
@@ -171,15 +167,6 @@ void generatePostId(PostAddress L, char *output) {
     output[2] = (char)('0' + (next/10)%10);
     output[3] = (char)('0' + next%10);
     output[4] = '\0';
-}
-
-void display_comments_recursive(char *postID, int level) {
-    (void)postID; (void)level;
-    printf("    [Komentar belum diimplementasikan]\n");
-}
-
-void deleteCommentsByPost(CommentList *CList, char *postID) {
-    (void)CList; (void)postID;
 }
 
 /* =========================================================================
@@ -333,11 +320,10 @@ void commandDeletePost() {
         return;
     }
 
-    deleteCommentsByPost(&GlobalCommentList, post_id); 
-    if (DeletePostByID(&posts, post_id)) {
-        printf("Post %s berhasil dihapus.\n", post_id);
+    if (DeletePostByID(&posts, post_id)) { 
+            printf("Post %s berhasil dihapus.\n", post_id);
+        }
     }
-}
 
 void commandComment() {
     /* 1. Validasi Login */
@@ -428,4 +414,62 @@ void commandComment() {
     } else {
         printf("\n");
     }
+}
+
+void commandDeleteComment() {
+    /* 1. Validasi Login */
+    if (loginID[0] == '\0') {
+        printf("Anda harus login terlebih dahulu.\n");
+        return;
+    }
+
+    /* 2. Baca Post ID */
+    ADVWORD(); 
+    char post_id[20];
+    WordToString(currentWord, post_id); 
+    
+    if (post_id[0] == '\0') {
+        printf("Gagal: Harap masukkan ID Post dan ID Komentar. Format: DELETE_COMMENT <POST_ID> <COMMENT_ID>\n");
+        return;
+    }
+
+    /* 3. Baca Comment ID */
+    ADVWORD(); 
+    char comment_id_str[10];
+    WordToString(currentWord, comment_id_str);
+    int comment_id = atoi(comment_id_str); 
+    
+    if (comment_id_str[0] == '\0' || comment_id <= 0) {
+        printf("Gagal: Harap masukkan ID Komentar yang valid. Format: DELETE_COMMENT <POST_ID> <COMMENT_ID>\n");
+        return;
+    }
+
+    /* 4. Cari Post */
+    PostAddress postNode = SearchPostByID(posts, post_id);
+    if (postNode == NULL) {
+        printf("Post dengan ID %s tidak ditemukan.\n", post_id);
+        return;
+    }
+    Post *currentPost = &PL_INFO(postNode); 
+
+    /* 5. Cari Komentar yang akan dihapus */
+    AddressComment targetComment = SearchComment(currentPost->comments, comment_id);
+    if (targetComment == NULL) {
+        printf("Gagal: Komentar dengan ID %d tidak ditemukan di post [%s].\n", comment_id, post_id);
+        return;
+    }
+
+    /* 6. Validasi Kepemilikan */
+    char authorID_str[10];
+    WordToString(targetComment->author, authorID_str);
+    
+    if (!isStringSame(authorID_str, loginID)) {
+        printf("Gagal: Anda bukan pemilik komentar ini.\n");
+        return;
+    }
+
+    /* 7. Hapus Komentar (Cascading Delete) */
+    DeleteComment(&(currentPost->comments), comment_id);
+    
+    printf("Berhasil menghapus komentar #%d pada post [%s] beserta balasannya.\n", comment_id, post_id);
 }

@@ -7,7 +7,10 @@
 #include "../utils/helper.h"
 #include "../adt/mesinkata.h"
 #include "../main.h"
+#include "../adt/comment.h"
+#include "../adt/post.h" 
 
+extern PostAddress posts; 
 
 void saveUser(char* dir_path){
     if (users == NULL) return;
@@ -136,6 +139,61 @@ void saveSocial(char* dir_path){
     fclose(f);
 }
 
+void saveCommentRecursive(FILE *f, CommentTree root, char *postID, int parentID) {
+    if (root == NULL) {
+        return;
+    }
+
+    char authorStr[MAX_USERNAME_LENGTH];
+    char contentStr[1024]; 
+    
+    int i;
+    for(i=0; i<root->author.Length; i++) authorStr[i] = root->author.TabWord[i];
+    authorStr[i] = '\0';
+
+    for(i=0; i<root->content.Length; i++) contentStr[i] = root->content.TabWord[i];
+    contentStr[i] = '\0';
+
+    fprintf(f, "%d,%s,%s,%d,\"%s\",%d,%d\n", 
+            root->id, 
+            postID, 
+            authorStr, 
+            parentID, 
+            contentStr, 
+            root->upvotes, 
+            root->downvotes);
+
+    // 2. Rekursi ke Child
+    saveCommentRecursive(f, root->firstChild, postID, root->id);
+
+    // 3. Rekursi ke Sibling 
+    saveCommentRecursive(f, root->nextSibling, postID, parentID);
+}
+
+void saveComment(char* dir_path) {
+    char full_path[1024];
+    sprintf(full_path, "%s/comment.csv", dir_path);
+
+    FILE *f = fopen(full_path, "w");
+    if (f == NULL) {
+        printf("Gagal membuka file %s untuk penyimpanan komentar.\n", full_path);
+        return;
+    }
+
+    fprintf(f, "comment_id,post_id,author_id,parent_comment_id,content,upvotes,downvotes\n");
+
+
+    PostAddress P = posts;
+    while (P != NULL) {
+        char *postID = P->info.id; 
+        saveCommentRecursive(f, P->info.comments, postID, -1);
+
+        P = P->next;
+    }
+
+    fclose(f);
+}
+
 void saveData(){
     printf("Masukkan nama folder penyimpanan: ");
     char dir_path[NMax];
@@ -151,5 +209,6 @@ void saveData(){
     saveSubgroddit(dir_path);
     saveVoting(dir_path);
     saveSocial(dir_path);
+    saveComment(dir_path);
     return;
 }
