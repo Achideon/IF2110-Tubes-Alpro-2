@@ -110,6 +110,9 @@ void viewSubgroddit() {
     if (EndWord) {
         printf("Format command salah.\n");
         printf("Command yang valid: VIEW_SUBGRODDIT <NAME> <MODE> <ORDER>\n");
+        printf("<NAMA>  : Nama subgroddit yang ingin dicari\n");
+        printf("<MODE>  : Urutkan berdasarkan 'HOT' atau 'NEW'\n");
+        printf("<ORDER> : Mode pengurutan, yaitu 'INCR' atau 'DECR'\n");
         return;
     }   
     Word name = currentWord;
@@ -118,6 +121,9 @@ void viewSubgroddit() {
     if (EndWord) {
         printf("Format command salah.\n");
         printf("Command yang valid: VIEW_SUBGRODDIT <NAME> <MODE> <ORDER>\n");
+        printf("<NAMA>  : Nama subgroddit yang ingin dicari\n");
+        printf("<MODE>  : Urutkan berdasarkan 'HOT' atau 'NEW'\n");
+        printf("<ORDER> : Mode pengurutan, yaitu 'INCR' atau 'DECR'\n");
         return;
     }
     Word modeW = currentWord;
@@ -206,7 +212,7 @@ void viewSubgroddit() {
         p = PL_NEXT(p);
     }
 
-    // sort
+    // sorting post
     for (int i = 0; i < count - 1; i++) {
         for (int j = i + 1; j < count; j++) {
             if (comparePost(arr[i], arr[j], isHotOrNew, isIncrorDecr) > 0) {
