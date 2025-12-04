@@ -108,7 +108,6 @@ void viewSubgroddit() {
     // validasi <NAME> <MODE> <ORDER> dari input command/
     ADVWORD();
     if (EndWord) {
-        printf("Format command salah.\n");
         printf("Command yang valid: VIEW_SUBGRODDIT <NAME> <MODE> <ORDER>\n");
         printf("<NAMA>  : Nama subgroddit yang ingin dicari\n");
         printf("<MODE>  : Urutkan berdasarkan 'HOT' atau 'NEW'\n");
