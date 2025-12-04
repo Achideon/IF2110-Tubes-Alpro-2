@@ -155,6 +155,8 @@ void loadPost(char* full_path){
         
         WordToString(currentWord, timestampStr);
 
+        newPost.comments = NULL; // benerin ini nanti pake load comment
+
         tm_info.tm_sec = 0;
         tm_info.tm_min = 0;
         tm_info.tm_hour = 0;

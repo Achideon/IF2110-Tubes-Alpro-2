@@ -17,7 +17,7 @@
 
 /* GLOBAL VARS */
 extern ListUser *users;             
-extern PostAddress posts;           
+extern PostNode *posts;           
 extern SubGrodditList *subgroddits; 
 extern char loginID[8];             
 
@@ -225,14 +225,13 @@ void commandPost() {
     
     Post new_post;
     CreatePost(&new_post, new_post_id, subgroddit_id, loginID, post_title, post_content);
-    InsertLastPost(&posts, new_post);
+    InsertLastPost((PostAddress *)&posts, new_post);
     
     printf("\nPost berhasil dibuat dengan ID: %s di Subgroddit %s!\n", new_post_id, subgroddit_name);
 }
 
 void commandViewPost() {
     ADVWORD();
-    
     char post_id[20];
     copyString(post_id, currentWordToString());
     int len = stringLength(post_id);

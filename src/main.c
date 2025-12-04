@@ -8,12 +8,13 @@
 #include "adt/user.h"
 #include "core/authentication.h"
 #include "core/load.h"
+#include "adt/post.h"
 #include "core/post.h"
 #include "core/subgroddit.h"
 #include "core/subgrodditManager.h"   
 
 ListUser *users = NULL;
-PostAddress posts = NULL;
+PostNode *posts = NULL;
 SubGrodditList *subgroddits = NULL;
 VoteList *votes = NULL;
 SocialList socialList = NULL;
@@ -53,7 +54,7 @@ int main() {
     }
     
     // Inisialisasi PostAddress (jika posts = NULL)
-    CreatePostList(&posts);
+    if(posts == NULL) CreatePostList(&posts);
     while(running){
         // menerima input
         printf(">> ");
