@@ -14,6 +14,7 @@
 #include "../utils/string.h"
 #include "../utils/helper.h"
 #include "../adt/social.h"
+#include "../adt/comment.h"
 
 int loadData(){
     printf("Masukkan nama folder penyimpanan: ");
@@ -433,6 +434,72 @@ void loadSocial(char* full_path){
     //     printSocialDetail(temp->info);
     //     temp = temp->next;
     // }
+}
+
+void loadComment(char* full_path){
+    int id;
+    char post_id[8];
+    Word author_id;
+    Word content;
+    Word timestamp;
+    int upvotes;
+    int downvotes;
+
+    STARTWORDFILE(full_path);
+
+    if (EndWordFile) {
+        printf("Peringatan: File comment.csv (%s) tidak dapat dibaca atau kosong. Skip loading comment.\n", full_path);
+        return;
+    }
+
+    for (int i = 0; i < 7; i++) {
+        if (!EndWordFile) {
+            ADVWORDFILE(); 
+        }
+    }
+
+    while (!EndWordFile)
+    {
+        id = WordToInt(currentWord, NULL);
+        ADVWORDFILE();
+
+        WordToString(currentWord, post_id);
+        ADVWORDFILE();
+
+        author_id = currentWord;
+        ADVWORDFILE();
+
+        content = currentWord;
+        ADVWORDFILE();
+
+        timestamp = currentWord;
+        ADVWORDFILE();
+
+        upvotes = WordToInt(currentWord, NULL);
+        ADVWORDFILE();
+
+        downvotes = WordToInt(currentWord, NULL);
+        ADVWORDFILE();
+
+        // Insert comment ke post yang sesuai
+        PostAddress postAddr = searchPostByID(posts, post_id);
+        if (postAddr != NULL) {
+            if(postAddr->info.comments == NULL){
+                CommentTree newComment = CreateComment(id, author_id, content, timestamp);
+                newComment->upvotes = upvotes;
+                newComment->downvotes = downvotes;
+                postAddr->info.comments = newComment;
+            }else{
+                AddressComment newComment = CreateComment(id, author_id, content, timestamp);
+                newComment->upvotes = upvotes;
+                newComment->downvotes = downvotes;
+                InsertCommentToPost(&postAddr->info, newComment);
+            }
+        } else {
+            printf("Peringatan: Post dengan ID %s tidak ditemukan untuk komentar ID %d.\n", post_id, id);
+        }
+    }
+    
 }
 // int main(){
 //     loadData();
