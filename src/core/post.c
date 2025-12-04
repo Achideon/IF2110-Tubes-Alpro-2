@@ -37,7 +37,7 @@ static int nextCommentID = 1;
 /* Mengubah Word ke String */
 static char* currentWordToString() { 
     static char result[1024]; 
-    int i;
+    int i = 0;
     for (i = 0; i < currentWord.Length; i++) {
         result[i] = currentWord.TabWord[i];
     }

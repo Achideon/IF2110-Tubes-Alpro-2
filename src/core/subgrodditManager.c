@@ -15,11 +15,12 @@ void createSubgroddit() {
     // validasi apakah sudah login
     if (!isUserLoggedIn()) {
         printf("Gagal membuat subgroddit. Silakan login terlebih dahulu.\n");
+        while(!EndWord) ADVWORD();
         return;
     }
 
     printf("Masukkan nama subgroddit: ");
-    STARTWORD();
+    ADVWORD();
 
     // validasi spasi
     if (!EndWord) {
@@ -100,11 +101,12 @@ void createSubgroddit() {
 void viewSubgroddit() {
     if (!isUserLoggedIn()) {
         printf("Tidak bisa melihat Subgroddit. Silakan login terlebih dahulu.\n");
+        while(!EndWord) ADVWORD();
         return;
     }
 
     // validasi <NAME> <MODE> <ORDER> dari input command/
-    STARTWORD();
+    ADVWORD();
     if (EndWord) {
         printf("Format command salah.\n");
         printf("Command yang valid: VIEW_SUBGRODDIT <NAME> <MODE> <ORDER>\n");

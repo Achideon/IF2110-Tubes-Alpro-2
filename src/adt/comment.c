@@ -128,7 +128,7 @@ void PrintCommentTree(CommentTree root, int depth, ListUser *L) {
     WordToString(root->author, authorID_str);
     
     // 2. Dapatkan objek User
-    User foundUser = getUserByID(*L, authorID_str); 
+    User foundUser = getUserByID(authorID_str); 
     
     // 3. Tentukan nama yang akan ditampilkan
     char username[MAX_USERNAME_LENGTH]; 

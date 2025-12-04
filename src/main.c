@@ -59,7 +59,6 @@ int main() {
         printf(">> ");
         STARTWORD();
         Word command = currentWord;
-
         // AUTHENTICATION
         if (IsSameWord(command, "REGISTER\0")) {
             registerUser(users);
@@ -89,23 +88,18 @@ int main() {
             commandViewPost();
         } else if (IsSameWord(command, "DELETE_POST\0")) {
             commandDeletePost();
-        } else if(IsSameWord(command, "CREATE_SUBGRODDIT\0")){
-            runCreateSubgroddit();
         } else if (IsSameWord(command, "COMMENT\0")) {
             commandComment(); 
         } else if (IsSameWord(command, "DELETE_COMMENT\0")) {
             commandDeleteComment(); 
         } else if (IsSameWord(command, "CREATE_SUBGRODDIT\0")) {
             createSubgroddit();
-        }
-        else if (IsSameWord(command, "VIEW_SUBGRODDIT\0")) {
+        } else if (IsSameWord(command, "VIEW_SUBGRODDIT\0")) {
             viewSubgroddit();
-        }
-        else if (IsSameWord(command, "SAVE\0")) {
+        } else if (IsSameWord(command, "SAVE\0")) {
             saveData();
             printf("Data berhasil disimpan!\n");
-        }
-        else if (IsSameWord(command, "QUIT\0")) {
+        } else if (IsSameWord(command, "QUIT\0")) {
             printf("Quitting the program...\n");
             running = false;
         }
