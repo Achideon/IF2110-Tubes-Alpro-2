@@ -193,7 +193,7 @@ void commandPost() {
     }
 
     if (!found) {
-        printf("Subgroddit %s tidak ditemukan.\n", subgroddit_name);
+        printf("Subgroddit %s belum ditemukan!\nGunakan perintah CREATE_SUBGRODDIT terlebih dahulu untuk membuatnya.\n", subgroddit_name);
         return;
     }
 
@@ -246,7 +246,7 @@ void commandViewPost() {
     }
     
     if (!isPostExist(posts, post_id)) {
-        printf("Post %s tidak ditemukan.\n", post_id);
+        printf("Post dengan ID %s tidak ditemukan.\n", post_id);
         return;
     }
 
@@ -295,7 +295,7 @@ void commandDeletePost() {
     }
 
     if (!isPostExist(posts, post_id)) {
-        printf("Post %s tidak ditemukan.\n", post_id);
+        printf("Post [%s] tidak ditemukan.\nAnda tidak bisa menghapus fakta bahwa dia tidak dengan mu </3!!\n", post_id);
         return;
     }
 
@@ -303,11 +303,11 @@ void commandDeletePost() {
     getPost(posts, post_id, &p);
 
     if (!isStringSame(p.author_id, loginID)) {
-        printf("Gagal: Anda bukan pemilik post ini.\n");
+        printf("Anda bukan pembuat post [%s]!\nHanya pembuat post yang dapat menghapus postingan ini.\n", post_id);
         return;
     }
 
-    printf("Anda yakin ingin menghapus post ini (Y/N)? ");
+    printf("Apakah Anda yakin ingin menghapus post [%s]\n\"%s\"? (Y/N) ", post_id, p.title);
     STARTWORD(); 
     char confirm[5];
     copyString(confirm, currentWordToString());
@@ -316,12 +316,12 @@ void commandDeletePost() {
         confirm[stringLength(confirm)-1] = '\0';
 
     if (!isStringSame(confirm, "Y") && !isStringSame(confirm, "y")) {
-        printf("Dibatalkan.\n");
+        printf("Dibatalkan (Post tidak dihapus).\n");
         return;
     }
 
     if (DeletePostByID(&posts, post_id)) { 
-            printf("Post %s berhasil dihapus.\n", post_id);
+            printf("Post [%s] dan seluruh komentar terkait berhasil dihapus.\n", post_id);
         }
     }
 
@@ -370,7 +370,7 @@ void commandComment() {
     }
     
     /* 6. Baca Konten Komentar (Multi-kata - INTERAKTIF) */
-    printf("Masukkan konten komentar:\n>> ");
+    printf("Masukkan isi komentar:\n>> ");
     char content_str[1024];
     
     STARTWORD(); // Memastikan Mesin Kata membaca input dari baris baru
@@ -378,7 +378,7 @@ void commandComment() {
     
     // Pengecekan validasi isi konten
     if (content_str[0] == '\0') { 
-        printf("Gagal: Konten komentar tidak boleh kosong.\n");
+        printf("Gagal: Isi Komentar Kosong.\n");
         return;
     }
     
@@ -429,7 +429,7 @@ void commandDeleteComment() {
     WordToString(currentWord, post_id); 
     
     if (post_id[0] == '\0') {
-        printf("Gagal: Harap masukkan ID Post dan ID Komentar. Format: DELETE_COMMENT <POST_ID> <COMMENT_ID>\n");
+        printf("Harap masukkan ID Post dan ID Komentar. Format: DELETE_COMMENT <POST_ID> <COMMENT_ID>\n");
         return;
     }
 
@@ -464,7 +464,7 @@ void commandDeleteComment() {
     WordToString(targetComment->author, authorID_str);
     
     if (!isStringSame(authorID_str, loginID)) {
-        printf("Gagal: Anda bukan pemilik komentar ini.\n");
+        printf("Anda bukan pemilik komentar [%s]!\nHanya pembuat komentar yang dapat menghapus postingan ini.\n", comment_id);
         return;
     }
 
