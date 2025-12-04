@@ -8,11 +8,16 @@
 #include "../adt/user.h"
 
 extern char loginID[8];
+extern ListUser *users;
 
-void registerUser(ListUser *l);
+void registerUser();
 
-void login(ListUser l);
+void login();
 
-void logout(ListUser l);
+void login();
+
+void logout();
+
+void profile(Word username);
 
 #endif

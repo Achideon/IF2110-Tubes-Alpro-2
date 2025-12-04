@@ -41,6 +41,7 @@ typedef struct node
 #define UL_ID(l) (l)->ID
 
 extern char loginID[8];
+extern ListUser *users;
 
 /* ------------ LINKED LIST ------------ */
 // I.S. Linked list sembarang
@@ -53,31 +54,35 @@ UserAddress newUserNode(User val);
 /*Menghasilkan true jika L kosong dan false jika tidak kosong*/
 boolean isUserListEmpty (UserAddress L);
 
-UserAddress insertLastUser(ListUser *L, User val);
+UserAddress insertLastUser(ListUser **L, User val);
 
 /* ------------ USER ADT ------------*/
 // I.S. user dengan data sembarang 
 // F.S. user dengan data kosong   
 void createUser(User *user);
 
-// I.S. l harus terdefinisi, dan username unik
-// F.S. Mengeluarkan l di mana pengguna telah membuat akun baru
-void addNewUser(ListUser *l, Word username, Word password);
+// I.S. username unik
+// F.S. pengguna telah membuat akun baru dalam users
+void addNewUser(Word username, Word password);
+
+// I.S. userID valid
+// F.S. 
+void addUserKarma(char *userID, int like);
 
 // Mengecek apakah masukan Username dari pengguna ada di database
 // Jika terdapat username yang sesuai, mengembalikan true dan userID dari user tersebut melalui parameter userID
-boolean isValidUsername(ListUser l, Word username, char *userID);
+boolean isValidUsername(Word username, char *userID);
 
 // Mengecek apakah input password dari user valid untuk akun tersebut
-boolean isValidPassword(ListUser l, Word password, char *userID);
+boolean isValidPassword(Word password, char *userID);
 
 // Mengecek apakah Username yang akan diregister unik
-boolean isUniqueUser(ListUser l, Word username);
+boolean isUniqueUser(Word username);
 
 // Mengecek apakah user sudah login
 boolean isUserLoggedIn();
 
-User getUserByID(ListUser l, char* userID);
+User getUserByID(char* userID);
 
 void printUserList(UserAddress L);
 #endif

@@ -1,16 +1,24 @@
 #include <stdio.h>
+#include <stdlib.h>
 
 #include "main.h"
 #include "adt/boolean.h"
+#include "core/save.h"
 #include "adt/mesinkata.h"
 #include "adt/user.h"
 #include "core/authentication.h"
 #include "core/load.h"
+#include "adt/post.h"
+#include "core/post.h"
+#include "core/subgroddit.h"
+#include "core/subgrodditManager.h"   
 
 ListUser *users = NULL;
-PostAddress posts = NULL;
+PostNode *posts = NULL;
 SubGrodditList *subgroddits = NULL;
 VoteList *votes = NULL;
+SocialList socialList = NULL;
+
 char loginID[8] = {'\0'};
 
 int main() {
@@ -38,30 +46,69 @@ int main() {
     int load_success = loadData();
     boolean running = true;
     if(!load_success) return 0;
+    if (subgroddits == NULL) {
+        subgroddits = (SubGrodditList*) malloc(sizeof(SubGrodditList));
+        if (subgroddits != NULL) {
+            createSubGrodditList(subgroddits);
+        }
+    }
+    
+    // Inisialisasi PostAddress (jika posts = NULL)
+    if(posts == NULL) CreatePostList(&posts);
     while(running){
         // menerima input
         printf(">> ");
         STARTWORD();
         Word command = currentWord;
         // AUTHENTICATION
-        if(IsSameWord(command, "REGISTER\0")){
+        if (IsSameWord(command, "REGISTER\0")) {
             registerUser(users);
         }
-        else if(IsSameWord(command, "LOGIN\0")){
+        else if (IsSameWord(command, "LOGIN\0")) {
             login(*users);
         }
-        else if(IsSameWord(command, "LOGOUT\0")){
+        else if (IsSameWord(command, "LOGOUT\0")) {
             logout(*users);
         }
-        // QUIT
-        else if(IsSameWord(command, "QUIT\0")){
+        else if (IsSameWord(command, "FOLLOW\0")) {
+            ADVWORD();
+            follow(currentWord, loginID);
+        }else if(IsSameWord(command, "UNFOLLOW\0")){
+            ADVWORD();
+            unfollow(currentWord, loginID);
+        } else if(IsSameWord(command, "FOLLOWER\0")){
+            ADVWORD();
+            follower(currentWord);
+        }
+        else if (IsSameWord(command, "FOLLOWING\0")) {
+            ADVWORD();
+            following(currentWord);
+        } else if (IsSameWord(command, "POST\0")) {
+            commandPost();
+        } else if (IsSameWord(command, "VIEW_POST\0")) {
+            commandViewPost();
+        } else if (IsSameWord(command, "DELETE_POST\0")) {
+            commandDeletePost();
+        } else if (IsSameWord(command, "COMMENT\0")) {
+            commandComment(); 
+        } else if (IsSameWord(command, "DELETE_COMMENT\0")) {
+            commandDeleteComment(); 
+        } else if (IsSameWord(command, "CREATE_SUBGRODDIT\0")) {
+            createSubgroddit();
+        } else if (IsSameWord(command, "VIEW_SUBGRODDIT\0")) {
+            viewSubgroddit();
+        } else if (IsSameWord(command, "SAVE\0")) {
+            saveData();
+            printf("Data berhasil disimpan!\n");
+        } else if (IsSameWord(command, "QUIT\0")) {
             printf("Quitting the program...\n");
             running = false;
         }
         // ERROR-HANDLING
-        else{
+        else {
             printf("Command tidak terdaftar!\n");
         }
     }
+
     return 0;
 }

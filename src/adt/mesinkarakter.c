@@ -8,19 +8,21 @@ char currentChar;
 boolean EOP;
 
 static FILE *pita;
+static FILE *pita2;
 static int retval;
 
 void START()
 {
-       /* Mesin siap dioperasikan. Pita disiapkan untuk dibaca.
-          Karakter pertama yang ada pada pita posisinya adalah pada jendela.
-          I.S. : sembarang
-          F.S. : currentChar adalah karakter pertama pada pita. Jika currentChar != MARK maka EOP akan padam (false).
-                 Jika currentChar = MARK maka EOP akan menyala (true) */
+   /* Mesin siap dioperasikan. Pita disiapkan untuk dibaca.
+      Karakter pertama yang ada pada pita posisinya adalah pada jendela.
+      I.S. : sembarang
+      F.S. : currentChar adalah karakter pertama pada pita. Jika currentChar != MARK maka EOP akan padam (false).
+            Jika currentChar = MARK maka EOP akan menyala (true) */
 
-       /* Algoritma */
-       pita = stdin;
-       ADV();
+   /* Algoritma */
+   char currentChar;
+   pita = stdin;
+   ADV();
 }
 
 void ADV()
@@ -39,29 +41,31 @@ void ADV()
 
 void STARTFILE(char *filename)
 {
-    pita = fopen(filename, "r");
-    EOP = false;
+   EOP = false;
+   pita2 = fopen(filename, "r");
 
-    if (pita == NULL) {
-       fprintf(stderr, "ERROR: Gagal membuka file data di path: %s\n", filename);
-       currentChar = MARKFILE;
-       EOP = true;
-       return;
-    }
+   if (pita2 == NULL) {
+      fprintf(stderr, "ERROR: Gagal membuka file data di path: %s\n", filename);
+      currentChar = MARKFILE;
+      EOP = true;
+      fclose(pita2);
+      return;
+   }
 
-    ADVFILE(); 
+   ADVFILE(); 
 }
 
 void ADVFILE()
 {
-    int c = fgetc(pita);
+   int c = fgetc(pita2);
+   EOP = (currentChar == MARKFILE);
+   if (c == MARKFILE) {
+      // printf("DEBUG: mencapai EOF pada file: %d\n", c);
+      currentChar = MARKFILE;  
+      EOP = true;
+      fclose(pita2);
+      return;
+   }
 
-    if (c == EOF) {
-        currentChar = MARKFILE;   // gunakan MARKFILE untuk EOF
-        EOP = true;
-        return;
-    }
-
-    currentChar = (char)c;
-    EOP = false;
+   currentChar = (char)c;
 }
