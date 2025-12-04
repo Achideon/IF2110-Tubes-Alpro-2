@@ -1,23 +1,24 @@
 #ifndef POST_H
 #define POST_H
 
-#include <string.h>
 #include <stdio.h>
 #include <time.h>
+#include "comment.h"
+#include "user.h"
 
 #define MAX_TITLE_LEN 256
 #define MAX_CONTENT_LEN 1024
 
-typedef struct
-{
-    char id[8];        // "POST001"
-    char sub_id[8];    // "SUB001"
-    char author_id[8]; // "USER001"
+typedef struct {
+    char id[10];               // "P001"
+    char sub_id[10];           // "S001"
+    char author_id[10];        // "USER001"
     char title[MAX_TITLE_LEN];
     char content[MAX_CONTENT_LEN];
     time_t created_at;
     int upvotes;
     int downvotes;
+    CommentTree comments;
 } Post;
 
 void CreatePost(
@@ -33,6 +34,7 @@ void addUpvotePost(Post *p);
 void addDownvotePost(Post *p);
 void removeUpvotePost(Post *p);
 void removeDownvotePost(Post *p);
-void PrintPostDetail(Post p);
+void PrintPostDetail(Post p, ListUser *L);
+
 
 #endif

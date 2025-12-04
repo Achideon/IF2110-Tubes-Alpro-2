@@ -3,7 +3,7 @@
 
 #include "../adt/postlist.h"
 #include "../adt/user.h"
-#include "../adt/subgrodditlist.h"
+#include "../adt/subgrodditList.h"
 #include "../adt/voting.h"
 #include "../adt/mesinkata.h"
 #include "../utils/string.h"

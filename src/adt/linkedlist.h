@@ -2,7 +2,7 @@
 #ifndef linkedlist_H
 #define linkedlist_H
 
-#include "Boolean.h"
+#include "boolean.h"
 
 /* Definisi Node : */
 typedef void *ElType; // supaya bisa simpan pointer apa saja

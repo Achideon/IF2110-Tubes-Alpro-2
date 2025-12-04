@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include <stdlib.h>
 
 #include "main.h"
 #include "adt/boolean.h"
@@ -7,6 +8,8 @@
 #include "adt/user.h"
 #include "core/authentication.h"
 #include "core/load.h"
+#include "core/post.h"
+#include "core/subgroddit.h"
 #include "core/subgrodditManager.h"   
 
 ListUser *users = NULL;
@@ -41,9 +44,17 @@ int main() {
     // printf("          \\(^_^)/  You got this!\n");
     int load_success = loadData();
     boolean running = true;
-    if (!load_success) return 0;
-
-    while (running) {
+    if(!load_success) return 0;
+    if (subgroddits == NULL) {
+        subgroddits = (SubGrodditList*) malloc(sizeof(SubGrodditList));
+        if (subgroddits != NULL) {
+            createSubGrodditList(subgroddits);
+        }
+    }
+    
+    // Inisialisasi PostAddress (jika posts = NULL)
+    CreatePostList(&posts);
+    while(running){
         // menerima input
         printf(">> ");
         STARTWORD();
@@ -72,8 +83,19 @@ int main() {
         else if (IsSameWord(command, "FOLLOWING\0")) {
             ADVWORD();
             following(currentWord);
-        }
-        else if (IsSameWord(command, "CREATE_SUBGRODDIT\0")) {
+        } else if (IsSameWord(command, "POST\0")) {
+            commandPost();
+        } else if (IsSameWord(command, "VIEW_POST\0")) {
+            commandViewPost();
+        } else if (IsSameWord(command, "DELETE_POST\0")) {
+            commandDeletePost();
+        } else if(IsSameWord(command, "CREATE_SUBGRODDIT\0")){
+            runCreateSubgroddit();
+        } else if (IsSameWord(command, "COMMENT\0")) {
+            commandComment(); 
+        } else if (IsSameWord(command, "DELETE_COMMENT\0")) {
+            commandDeleteComment(); 
+        } else if (IsSameWord(command, "CREATE_SUBGRODDIT\0")) {
             createSubgroddit();
         }
         else if (IsSameWord(command, "VIEW_SUBGRODDIT\0")) {

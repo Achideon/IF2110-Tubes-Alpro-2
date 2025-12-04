@@ -37,7 +37,7 @@ PostAddress InsertLastPost(PostAddress *L, Post val) {
 PostAddress SearchPostByID(PostAddress L, char *post_id) {
     PostAddress curr = L;
     while (curr != NULL) {
-        if (isStringSame(curr->info.id, post_id) == 0) {
+        if (isStringSame(curr->info.id, post_id)) { 
             return curr;
         }
         curr = PL_NEXT(curr);
@@ -50,22 +50,24 @@ boolean DeletePostByID(PostAddress *L, char *post_id) {
 
     PostAddress curr = *L;
     PostAddress prev = NULL;
-
-    /* kasus delete first */
-    if (isStringSame(curr->info.id, post_id) == 0) {
+    
+    if (isStringSame(curr->info.id, post_id)) { 
         *L = PL_NEXT(curr);
         free(curr);
         return true;
     }
     
-    while (curr != NULL && isStringSame(curr->info.id, post_id) != 0) {
+    while (curr != NULL && !isStringSame(curr->info.id, post_id)) {
         prev = curr;
         curr = PL_NEXT(curr);
     }
 
     if (curr == NULL) return false; 
+
     PL_NEXT(prev) = PL_NEXT(curr);
+    
     free(curr);
+    
     return true;
 }
 
