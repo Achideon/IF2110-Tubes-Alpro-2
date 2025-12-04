@@ -437,8 +437,10 @@ void loadSocial(char* full_path){
 }
 
 void loadComment(char* full_path){
-    int id;
+    char comment_id_str[8];
+    int comment_id;
     char post_id[8];
+    int parent_id;
     Word author_id;
     Word content;
     Word timestamp;
@@ -460,7 +462,7 @@ void loadComment(char* full_path){
 
     while (!EndWordFile)
     {
-        id = WordToInt(currentWord, NULL);
+        comment_id = WordToInt(currentWord, NULL);
         ADVWORDFILE();
 
         WordToString(currentWord, post_id);
@@ -469,6 +471,9 @@ void loadComment(char* full_path){
         author_id = currentWord;
         ADVWORDFILE();
 
+        parent_id = WordToInt(currentWord, NULL);
+        ADVWORDFILE();
+        
         content = currentWord;
         ADVWORDFILE();
 
@@ -485,15 +490,15 @@ void loadComment(char* full_path){
         PostAddress postAddr = searchPostByID(posts, post_id);
         if (postAddr != NULL) {
             if(postAddr->info.comments == NULL){
-                CommentTree newComment = CreateComment(id, author_id, content, timestamp);
+                CommentTree newComment = CreateComment(comment_id, author_id, content, timestamp);
                 newComment->upvotes = upvotes;
                 newComment->downvotes = downvotes;
                 postAddr->info.comments = newComment;
             }else{
-                AddressComment newComment = CreateComment(id, author_id, content, timestamp);
+                AddressComment newComment = CreateComment(comment_id, author_id, content, timestamp);
                 newComment->upvotes = upvotes;
                 newComment->downvotes = downvotes;
-                InsertCommentToPost(&postAddr->info, newComment);
+                InsertComment(&postAddr->info, newComment);
             }
         } else {
             printf("Peringatan: Post dengan ID %s tidak ditemukan untuk komentar ID %d.\n", post_id, id);
