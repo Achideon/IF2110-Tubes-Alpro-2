@@ -9,6 +9,7 @@
 #include "../adt/mesinkata.h"
 #include "../adt/user.h"
 #include "../adt/postlist.h"
+#include "../adt/post.h"
 #include "../adt/subgrodditList.h"
 #include "../adt/voting.h"
 #include "../utils/string.h"
@@ -26,8 +27,9 @@ int loadData(){
     char post_path[NMax * 2];
     char sub_path[NMax * 2];
     char vote_path[NMax * 2];
-    char full_path[NMax * 2];
     char social_path[NMax * 2];
+    char comment_path[NMax * 2];
+
     WordToString(currentWord, file_name);
     // snprintf(dir_path, NMax+6, "../data/%s", file_name); // buat debugging
     snprintf(dir_path, NMax+6, "data/%s", file_name); // buat run di root
@@ -44,12 +46,14 @@ int loadData(){
     sprintf(sub_path, "./%s/subgroddit.csv", dir_path);
     sprintf(vote_path, "./%s/voting.csv", dir_path);
     sprintf(social_path, "./%s/social.csv", dir_path);
+    sprintf(comment_path, "./%s/comment.csv", dir_path);
     
     loadUser(user_path);
     loadPost(post_path);
     loadSubgroddit(sub_path);
     loadVoting(vote_path);
     loadSocial(social_path);
+    loadComment(comment_path); 
     printf("Proses loading berhasil!\n");
     return 1;
 }
@@ -462,46 +466,59 @@ void loadComment(char* full_path){
 
     while (!EndWordFile)
     {
-        comment_id = WordToInt(currentWord, NULL);
+        boolean rowValid = true;
+        boolean validNumber = true;
+        char debug[100];
+        comment_id = WordToInt(currentWord, &validNumber);
+        if (!validNumber) rowValid = false;
         ADVWORDFILE();
-
+        
+        validNumber = true;
         WordToString(currentWord, post_id);
         ADVWORDFILE();
 
         author_id = currentWord;
         ADVWORDFILE();
 
-        parent_id = WordToInt(currentWord, NULL);
+        validNumber = true;
+        parent_id = WordToInt(currentWord, &validNumber);
+        if (!validNumber) rowValid = false;
         ADVWORDFILE();
         
         content = currentWord;
         ADVWORDFILE();
 
-        timestamp = currentWord;
+        WordToString(currentWord, debug);
+        printf("DEBUG: currentWord = %s\n", debug);
+
+        validNumber = true;
+        upvotes = WordToInt(currentWord, &validNumber);
+        if (!validNumber) rowValid = false;
         ADVWORDFILE();
 
-        upvotes = WordToInt(currentWord, NULL);
+        validNumber = true;
+        downvotes = WordToInt(currentWord, &validNumber);
+        if (!validNumber) rowValid = false;
         ADVWORDFILE();
 
-        downvotes = WordToInt(currentWord, NULL);
-        ADVWORDFILE();
+        if (!rowValid) {
+            printf("Peringatan: Data komentar tidak valid, baris dilewati.\n");
+            continue;
+        }
 
-        // Insert comment ke post yang sesuai
-        PostAddress postAddr = searchPostByID(posts, post_id);
+        PostAddress postAddr = SearchPostByID(posts, post_id);
+
         if (postAddr != NULL) {
-            if(postAddr->info.comments == NULL){
-                CommentTree newComment = CreateComment(comment_id, author_id, content, timestamp);
-                newComment->upvotes = upvotes;
-                newComment->downvotes = downvotes;
-                postAddr->info.comments = newComment;
-            }else{
-                AddressComment newComment = CreateComment(comment_id, author_id, content, timestamp);
-                newComment->upvotes = upvotes;
-                newComment->downvotes = downvotes;
-                InsertComment(&postAddr->info, newComment);
+            AddressComment newComment = CreateComment(comment_id, author_id, content, content);
+            if (newComment == NULL) {
+                printf("Peringatan: Gagal membuat komentar ID %d.\n", comment_id);
+                continue;
             }
+            newComment->upvotes = upvotes;
+            newComment->downvotes = downvotes;
+            InsertComment(&postAddr->info.comments,parent_id, newComment);
         } else {
-            printf("Peringatan: Post dengan ID %s tidak ditemukan untuk komentar ID %d.\n", post_id, id);
+            printf("Peringatan: Post dengan ID %s tidak ditemukan untuk komentar ID %d.\n", post_id, comment_id);
         }
     }
     
