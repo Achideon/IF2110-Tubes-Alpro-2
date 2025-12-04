@@ -104,14 +104,14 @@ void viewSubgroddit() {
     }
 
     // validasi <NAME> <MODE> <ORDER> dari input command/
-    ADVWORD();
+    STARTWORD();
     if (EndWord) {
         printf("Format command salah.\n");
         printf("Command yang valid: VIEW_SUBGRODDIT <NAME> <MODE> <ORDER>\n");
         return;
     }   
     Word name = currentWord;
-
+    
     ADVWORD();
     if (EndWord) {
         printf("Format command salah.\n");
@@ -121,11 +121,6 @@ void viewSubgroddit() {
     Word modeW = currentWord;
 
     ADVWORD();
-    if (EndWord) {
-        printf("Format command salah.\n");
-        printf("Command yang valid: VIEW_SUBGRODDIT <NAME> <MODE> <ORDER>\n");
-        return;
-    }
     Word orderW = currentWord;
 
     char nameStr[NMax];

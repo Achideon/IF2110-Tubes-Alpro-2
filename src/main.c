@@ -59,10 +59,6 @@ int main() {
         else if (IsSameWord(command, "LOGOUT\0")) {
             logout(*users);
         }
-        else if (IsSameWord(command, "SAVE\0")) {
-            saveData();
-            printf("Data berhasil disimpan!\n");
-        }
         else if (IsSameWord(command, "FOLLOW\0")) {
             ADVWORD();
             follow(currentWord, loginID);
@@ -78,12 +74,14 @@ int main() {
             following(currentWord);
         }
         else if (IsSameWord(command, "CREATE_SUBGRODDIT\0")) {
-            // ⬅️ command untuk bikin subgroddit baru
-            handleCreateSubgroddit();
+            createSubgroddit();
         }
         else if (IsSameWord(command, "VIEW_SUBGRODDIT\0")) {
-            // ⬅️ command untuk lihat post di suatu subgroddit
-            handleViewSubgroddit();
+            viewSubgroddit();
+        }
+        else if (IsSameWord(command, "SAVE\0")) {
+            saveData();
+            printf("Data berhasil disimpan!\n");
         }
         else if (IsSameWord(command, "QUIT\0")) {
             printf("Quitting the program...\n");

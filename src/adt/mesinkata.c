@@ -16,7 +16,7 @@ const char *banned_words[] = {
 
 void IgnoreBlanks()
 {
-    while (currentChar == BLANK) {
+    while (currentChar == BLANK || currentChar == '\n') {
         ADV();
     }
 }

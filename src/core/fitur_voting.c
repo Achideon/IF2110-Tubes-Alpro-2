@@ -115,7 +115,7 @@ void downvotePost(const char *post_id)
 
         addDownvotePost(&current_post);
 
-        addUsereKarma(loginID, -1);
+        addUserKarma(loginID, -1);
 
         printf("Anda berhasil memberikan downvote pada post [%s].\n", post_id);
         return;

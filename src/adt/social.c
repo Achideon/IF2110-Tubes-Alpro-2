@@ -138,8 +138,8 @@ void follow(Word targetUsername, char *loginID){
     char targetUserID[8];
     char targetUsernameStr[NMax];
     WordToString(targetUsername, targetUsernameStr);
-    isValidUsername(*users, targetUsername, targetUserID);
-    User targetUser = getUserByID(*users, targetUserID);
+    isValidUsername(targetUsername, targetUserID);
+    User targetUser = getUserByID(targetUserID);
 
     if (targetUser.userID[0] == '\0'){
         printf("Gagal mengikuti %s. User tidak ditemukan.\n", targetUsernameStr);
@@ -180,8 +180,8 @@ void unfollow(Word targetUsername, char *loginID){
     char targetUserID[8];
     char targetUsernameStr[NMax];
     WordToString(targetUsername, targetUsernameStr);
-    isValidUsername(*users, targetUsername, targetUserID);
-    User targetUser = getUserByID(*users, targetUserID);
+    isValidUsername(targetUsername, targetUserID);
+    User targetUser = getUserByID(targetUserID);
 
     if (targetUser.userID[0] == '\0'){
         printf("Gagal berhenti mengikuti %s. User tidak ditemukan.\n", targetUsernameStr);
@@ -225,7 +225,7 @@ void printFollowers(FollowAddress followers){
     FollowAddress temp = followers;
     int i = 1;
     while (temp != NULL){
-        User tempUser = getUserByID(*users, temp->user_id);
+        User tempUser = getUserByID(temp->user_id);
         printf("  %d. %s\n", i, tempUser.username);
         temp = temp->next;
         i++;
@@ -241,8 +241,8 @@ void follower(Word targetUsername){
     char targetUserID[8];
     char targetUsernameStr[NMax];
     WordToString(targetUsername, targetUsernameStr);
-    isValidUsername(*users, targetUsername, targetUserID);
-    User targetUser = getUserByID(*users, targetUserID);
+    isValidUsername(targetUsername, targetUserID);
+    User targetUser = getUserByID(targetUserID);
 
     if(targetUser.userID[0] == '\0'){
         printf("Gagal menampilkan followers. User %s tidak ditemukan.\n", targetUsernameStr);
@@ -268,7 +268,7 @@ void printFollowing(FollowAddress following){
     FollowAddress temp = following;
     int i = 1;
     while (temp != NULL){
-        User tempUser = getUserByID(*users, temp->user_id);
+        User tempUser = getUserByID(temp->user_id);
         printf("  %d. %s\n", i, tempUser.username);
         temp = temp->next;
         i++;
@@ -284,8 +284,8 @@ void following(Word targetUsername){
     char targetUserID[8];
     char targetUsernameStr[NMax];
     WordToString(targetUsername, targetUsernameStr);
-    isValidUsername(*users, targetUsername, targetUserID);
-    User targetUser = getUserByID(*users, targetUserID);
+    isValidUsername(targetUsername, targetUserID);
+    User targetUser = getUserByID(targetUserID);
 
     if(targetUser.userID[0] == '\0'){
         printf("Gagal menampilkan following. User %s tidak ditemukan.\n", targetUsernameStr);
@@ -418,7 +418,7 @@ void printFriendRecommendations(char *user_id){
     SocialAddress temp = recommendations;
     while (temp != NULL){
         int mutualConnections = countMutualConnections(user_id, temp->info.user_id);
-        User recommendedUser = getUserByID(*users, temp->info.user_id);
+        User recommendedUser = getUserByID(temp->info.user_id);
         printf("- %s (Mutual Connections: %d)\n", recommendedUser.username, mutualConnections);
         temp = temp->next;
     }

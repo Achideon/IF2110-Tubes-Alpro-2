@@ -28,8 +28,8 @@ boolean isUserListEmpty (UserAddress L){
 UserAddress insertLastUser(ListUser **L, User val){
     UserAddress new = newUserNode(val);
     if (new != NULL){
-        if (isUserListEmpty(*L)){
-            *L = new;
+        if (isUserListEmpty(users)){
+            users = new;
         }else{
             UserAddress Ltemp = *L;
             while (UL_NEXT(Ltemp) != NULL) Ltemp = UL_NEXT(Ltemp);

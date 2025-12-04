@@ -17,15 +17,15 @@ extern Word currentWord;
    VOTING POST
    ---------------------------------------------------------- */
 
-int upvotePost(const char *post_id);
+void upvotePost(const char *post_id);
 /* I.S.: user_id dan post_id valid.
    F.S.: vote ditambahkan atau diubah menjadi upvote dan counter diperbarui. */
 
-int downvotePost(const char *post_id);
+void downvotePost(const char *post_id);
 /* I.S.: user_id dan post_id valid.
    F.S.: vote ditambahkan atau diubah menjadi downvote dan counter diperbarui. */
 
-int undoVotePost(const char *post_id);
+void undoVotePost(const char *post_id);
 /* I.S.: user_id dan post_id valid.
    F.S.: vote dihapus jika ada dan counter dikembalikan. */
 
