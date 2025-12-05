@@ -109,17 +109,21 @@ void IgnoreDelimitersFile()
 void CopyWordFile()
 {
     currentWord.Length = 0;
+    boolean inQuotes = false;
 
     if (currentChar == '"') {
+        inQuotes = true;
         ADVFILE();
     }
 
-    while (currentChar != MARKFILE &&
-           currentChar != ',' &&
-           currentChar != '\n' &&
-           currentChar != '\r')
+    while (currentChar != MARKFILE)
     {
+        if (!inQuotes && (currentChar == ',' || currentChar == '\n' || currentChar == '\r')) {
+            break;
+        }
+
         if (currentChar == '"') {
+            inQuotes = !inQuotes;
             ADVFILE();
             continue;
         }
@@ -160,6 +164,7 @@ char** IsToxic(Word K1) {
 boolean IsAllDigit(Word W) {
     if (W.Length == 0) return false;
     for (int i = 0; i < W.Length; i++) {
+        if (W.TabWord[i] == '-' && i == 0) continue;
         if (W.TabWord[i] < '0' || W.TabWord[i] > '9') return false;
     }
     return true;
@@ -170,8 +175,12 @@ int WordToInt(Word W, boolean *valid) {
     *valid = IsAllDigit(W);
     if (!(*valid)) return 0;
 
-    for (int i = 0; i < W.Length; i++) {
+    int startIndex = (W.TabWord[0] == '-') ? 1 : 0;
+    for (int i = startIndex; i < W.Length; i++) {
         result = result * 10 + (W.TabWord[i] - '0');
+    }
+    if (W.TabWord[0] == '-') {
+        result = -result;
     }
     return result;
 }

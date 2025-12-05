@@ -1,4 +1,5 @@
 #include "social.h"
+#include "main.h"
 
 // Membuat list sosial kosong
 void createSocialList(SocialList *list){

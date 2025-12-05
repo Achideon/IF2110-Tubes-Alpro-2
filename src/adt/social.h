@@ -85,8 +85,6 @@ void printFollowing(FollowAddress following);
 // Menampilkan following dari user tertentu 
 void following(Word targetUsername);
 
-
-
 // Helper queue pop for BFS
 static boolean dequeueSocialUser(SocialList *list, char *user_id);
 
