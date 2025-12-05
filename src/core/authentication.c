@@ -7,20 +7,24 @@
 #include "../adt/mesinkata.h"
 #include "../utils/string.h"
 
-void registerUser(){
-    if(isUserLoggedIn()){
+void registerUser()
+{
+    if (isUserLoggedIn())
+    {
         printf("Anda sudah login! Tidak dapat melakukan registrasi\n");
         printf("Silahkan logout terlebih dahulu\n");
         return;
     }
     printf("Masukkan username: ");
     STARTWORD();
-    if(!EndWord){
+    if (!EndWord)
+    {
         printf("Username tidak boleh ada spasi!\n");
         return;
     }
     Word username = currentWord;
-    if(!isUniqueUser(username)){
+    if (!isUniqueUser(username))
+    {
         printf("Maaf, username ");
         PrintWord(username);
         printf(" sudah terdaftar :(\nSilahkan pilih username lain.\n");
@@ -29,7 +33,8 @@ void registerUser(){
 
     printf("Masukkan password: ");
     STARTWORD();
-    if(!EndWord){
+    if (!EndWord)
+    {
         printf("Password tidak boleh ada spasi!\n");
         return;
     }
@@ -40,38 +45,49 @@ void registerUser(){
     addNewUser(username, password);
 }
 
-void login(){
-    if(isUserLoggedIn()){
+void login()
+{
+    if (isUserLoggedIn())
+    {
         printf("Anda sudah login sebagai %s!\n", getUserByID(loginID).username);
         return;
     }
     printf("Masukkan username: ");
     STARTWORD();
-    if(!EndWord){
+    if (!EndWord)
+    {
         printf("Username tidak boleh ada spasi!\n");
         return;
     }
     Word username = currentWord;
     char userID[8];
-    if(!isValidUsername(username, userID)){
+    if (!isValidUsername(username, userID))
+    {
         printf("Username ");
         PrintWord(username);
         printf(" tidak terdaftar!\nSilahkan login kembali\n");
-    } else {
+    }
+    else
+    {
         printf("Masukkan password: ");
         STARTWORD();
         Word password = currentWord;
-        if(!isValidPassword(password, userID)){
+        if (!isValidPassword(password, userID))
+        {
             printf("Password salah! Silahkan coba lagi!\n");
-        } else {
+        }
+        else
+        {
             printf("Selamat datang di Groddit!\n");
             copyString(loginID, userID);
         }
     }
 }
 
-void logout(){
-    if(!isUserLoggedIn()){
+void logout()
+{
+    if (!isUserLoggedIn())
+    {
         printf("Anda belum login!\n");
         return;
     }
@@ -80,9 +96,11 @@ void logout(){
 }
 
 // masih WIP
-void profile(Word username){
+void profile(Word username)
+{
     char UserID[8];
-    if(isValidUsername(username, UserID)){
+    if (isValidUsername(username, UserID))
+    {
         User query = getUserByID(UserID);
         printf("USER PROFILE : ");
         PrintWord(username);
@@ -92,10 +110,16 @@ void profile(Word username){
         printf("Karma: %d\n", query.karma);
         char printTime[25];
         strftime(printTime, sizeof(printTime), "%Y-%m-%d %H:%M:%S", localtime(&query.created_at));
-        printf("Current date and time: %s\n", printTime);
-    } else {
-        printf("No user with username ");
+        printf("Account Created:: %s\n", printTime);
+        printf("Posts: \n");
+        printf("Comments: \n");
+        printf("Followers: \n");
+        printf("Following: \n");
+    }
+    else
+    {
+        printf("Tidak ada pengguna dengan username ");
         PrintWord(username);
-        printf("! Please try another user\n");
+        printf(". Harap periksa masukan Anda!\n");
     }
 }

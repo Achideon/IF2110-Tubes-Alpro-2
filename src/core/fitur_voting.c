@@ -1,26 +1,64 @@
 #include "fitur_voting.h"
+#include "../core/post.h"
+
+VoteNode *validatePostVote(
+    Post **out_post,
+    char *post_id)
+{
+
+    ADVWORD();
+    copyString(post_id, currentWordToString());
+
+    int len = stringLength(post_id);
+    if (len > 0 && post_id[len - 1] == ';')
+        post_id[len - 1] = '\0';
+
+    if (loginID[0] == '\0')
+    {
+        printf("Anda belum login! Silakan login untuk mengakses fitur ini.\n");
+        return NULL;
+    }
+
+    if (post_id[0] == '\0')
+    {
+        printf("Harap masukkan Post ID.\n");
+        return NULL;
+    }
+
+    PostAddress post_node = SearchPostByID(posts, post_id);
+    if (post_node == NULL)
+    {
+        printf("Post dengan ID %s tidak ditemukan!\n", post_id);
+        return NULL;
+    }
+
+    Post *p = &PL_INFO(post_node);
+
+    if (isStringSame(p->author_id, loginID))
+    {
+        printf("Anda tidak dapat memberikan vote pada post Anda sendiri!\n");
+        return NULL;
+    }
+
+    VoteNode *existing = findVote(*votes, loginID, POST, post_id);
+
+    *out_post = p;
+
+    return existing;
+}
 
 /* ----------------------------------------------------------
    VOTING POST
    ---------------------------------------------------------- */
 
-void upvotePost(const char *post_id)
+void upvotePost()
 {
-    PostAddress post_node = SearchPostByID(posts, (char *)post_id);
-    if (post_node == NULL)
-    {
-        printf("Post dengan ID %s tidak ditemukan!\n", post_id);
-        return;
-    }
+    char post_id[20];
+    Post *current_post;
 
-    Post current_post = PL_INFO(post_node);
-    if (isStringSame(current_post.author_id, loginID) == 0)
-    {
-        printf("Anda tidak dapat memberikan vote pada post Anda sendiri!\n");
+    VoteNode *existing_vote = validatePostVote(&current_post, post_id);
+    if (existing_vote == NULL && current_post == NULL)
         return;
-    }
-
-    VoteNode *existing_vote = findVote(*votes, loginID, POST, post_id);
 
     if (existing_vote != NULL)
     {
@@ -33,16 +71,16 @@ void upvotePost(const char *post_id)
         {
             updateVoteType(existing_vote, UPVOTE);
 
-            removeDownvotePost(&current_post);
-            addUpvotePost(&current_post);
+            removeDownvotePost(current_post);
+            addUpvotePost(current_post);
 
-            addUserKarma(current_post.author_id, 2);
+            addUserKarma(current_post->author_id, 2);
 
             printf("Vote Anda pada post [%s] berhasil diubah menjadi upvote.\n", post_id);
             return;
         }
     }
-    else // Belum pernah vote
+    else
     {
         VoteNode *new_vote_node = newVote(loginID, POST, post_id, UPVOTE);
 
@@ -54,46 +92,37 @@ void upvotePost(const char *post_id)
 
         insertLastVote(votes, new_vote_node);
 
-        addUpvotePost(&current_post);
+        addUpvotePost(current_post);
 
-        addUserKarma(current_post.author_id, 1);
+        addUserKarma(current_post->author_id, 1);
 
         printf("Anda berhasil memberikan upvote pada post [%s].\n", post_id);
         return;
     }
 }
 
-void downvotePost(const char *post_id)
+void downvotePost()
 {
-    PostAddress post_node = SearchPostByID(posts, (char *)post_id);
-    if (post_node == NULL)
-    {
-        printf("Post dengan ID %s tidak ditemukan!\n", post_id);
-        return;
-    }
+    char post_id[20];
+    Post *current_post;
 
-    Post current_post = PL_INFO(post_node);
-    if (isStringSame(current_post.author_id, loginID) == 0)
-    {
-        printf("Anda tidak dapat memberikan vote pada post Anda sendiri!\n");
+    VoteNode *existing_vote = validatePostVote(&current_post, post_id);
+    if (existing_vote == NULL && current_post == NULL)
         return;
-    }
-
-    VoteNode *existing_vote = findVote(*votes, loginID, POST, post_id);
 
     if (existing_vote != NULL)
     {
-        if (existing_vote->vote_type == UPVOTE)
+        if (existing_vote->vote_type == DOWNVOTE)
         {
             printf("Anda sudah memberikan downvote pada post [%s].\n", post_id);
             return;
         }
         else if (existing_vote->vote_type == UPVOTE)
         {
-            updateVoteType(existing_vote, UPVOTE);
+            updateVoteType(existing_vote, DOWNVOTE);
 
-            removeUpvotePost(&current_post);
-            addDownvotePost(&current_post);
+            removeUpvotePost(current_post);
+            addDownvotePost(current_post);
 
             addUserKarma(loginID, -2);
 
@@ -101,7 +130,7 @@ void downvotePost(const char *post_id)
             return;
         }
     }
-    else // Belum pernah vote
+    else
     {
         VoteNode *new_vote_node = newVote(loginID, POST, post_id, UPVOTE);
 
@@ -113,7 +142,7 @@ void downvotePost(const char *post_id)
 
         insertLastVote(votes, new_vote_node);
 
-        addDownvotePost(&current_post);
+        addDownvotePost(current_post);
 
         addUserKarma(loginID, -1);
 
@@ -122,335 +151,239 @@ void downvotePost(const char *post_id)
     }
 }
 
-void undoVotePost(const char *post_id)
+void undoVotePost()
 {
-    PostAddress post_node = SearchPostByID(posts, (char *)post_id);
-    if (post_node == NULL)
+    char post_id[20];
+    Post *current_post;
+
+    VoteNode *existing_vote = validatePostVote(&current_post, post_id);
+    if (existing_vote == NULL && current_post == NULL)
+        return;
+
+    if (existing_vote == NULL)
     {
-        printf("Post dengan ID %s tidak ditemukan!\n", post_id);
+        printf("Anda belum memberikan vote pada post [%s]\n", post_id);
         return;
     }
 
-    if (isStringSame(PL_INFO(post_node).author_id, loginID) == 0)
-    {
-        printf("Anda tidak dapat memberikan vote pada post Anda sendiri!\n");
-        return;
-    }
-
-    VoteNode *existing_vote = findVote(*votes, loginID, POST, post_id);
     VoteType vote_type = existing_vote->vote_type;
 
     deleteVoteByParameters(votes, loginID, POST, post_id);
 
     if (vote_type == UPVOTE)
     {
-        addUserKarma(PL_INFO(post_node).author_id, -1);
+        addUserKarma(current_post->author_id, -1);
+        removeUpvotePost(current_post);
     }
     else
     {
-        addUserKarma(PL_INFO(post_node).author_id, 1);
+        addUserKarma(current_post->author_id, 1);
+        removeDownvotePost(current_post);
     }
 
     printf("Vote Anda pada post [%s] berhasil dibatalkan.\n", post_id);
     return;
 }
 
-void handleUpvotePost()
-{
-    ADVWORD();
-
-    if (EndWord)
-    {
-        printf("Format: UPVOTE_POST <POST_ID>\n");
-        return;
-    }
-
-    char post_id[8];
-    WordToString(currentWord, post_id);
-
-    upvotePost(post_id);
-}
-
-void handleDownvotePost()
-{
-    ADVWORD();
-
-    if (EndWord)
-    {
-        printf("Format: DOWNVOTE_POST <POST_ID>\n");
-        return;
-    }
-
-    char post_id[8];
-    WordToString(currentWord, post_id);
-
-    upvotePost(post_id);
-}
-
-void handleUndoVotePost()
-{
-    ADVWORD();
-
-    if (EndWord)
-    {
-        printf("Format: UPVOTE_POST <POST_ID>\n");
-        return;
-    }
-
-    char post_id[8];
-    WordToString(currentWord, post_id);
-
-    undoVotePost(post_id);
-}
-
 /* ----------------------------------------------------------
    VOTING COMMENT
    ---------------------------------------------------------- */
 
-/*
-void upvoteComment(const char *post_id, const char *comment_id)
+VoteNode *validateCommentVote(
+    Post **out_post,
+    AddressComment *out_comment,
+    char *post_id,
+    char *comment_id)
 {
-    PostAddress post_node = SearchPostByID(posts, (char *)post_id);
+    ADVWORD();
+    copyString(post_id, currentWordToString());
+    int len = stringLength(post_id);
+    if (len > 0 && post_id[len - 1] == ';')
+        post_id[len - 1] = '\0';
+
+    ADVWORD();
+    copyString(comment_id, currentWordToString());
+    int len2 = stringLength(comment_id);
+    if (len2 > 0 && comment_id[len2 - 1] == ';')
+        comment_id[len2 - 1] = '\0';
+
+    if (loginID[0] == '\0')
+    {
+        printf("Anda belum login! Silakan login untuk mengakses fitur ini.\n");
+        return NULL;
+    }
+
+    PostAddress post_node = SearchPostByID(posts, post_id);
     if (post_node == NULL)
     {
-        printf("Post dengan ID %s tidak ditemukan!\n", post_id);
-        return;
+        printf("Post [%s] tidak ditemukan!\n", post_id);
+        return NULL;
     }
 
-    CommentAddress comment_node = findCommentByID(post_id, atoi(comment_id));
-    if (comment == NULL)
+    Post *p = &PL_INFO(post_node);
+
+    int cid = atoi(comment_id);
+    AddressComment comment_node = SearchComment(p->comments, cid);
+
+    if (comment_node == NULL)
     {
-        printf("Komentar #%s tidak ditemukan pada post [%s]!\n", comment_id, post_id);
-        return;
+        printf("Komentar #%s tidak ditemukan pada post [%s]!\n",
+               comment_id, post_id);
+        return NULL;
     }
 
-    Comment current_comment = CL_INFO(comment_node);
-    if (isStringSame(current_comment->author_id, loginID) == 0)
+    char authorID[20];
+    WordToString(comment_node->author, authorID);
+
+    if (isStringSame(authorID, loginID))
     {
         printf("Anda tidak dapat memberikan vote pada komentar Anda sendiri!\n");
-        return;
+        return NULL;
     }
 
-    VoteNode *existing_vote = findVote(*votes, loginID, COMMENT, comment_id);
+    VoteNode *existing = findVote(*votes, loginID, COMMENT, comment_id);
+
+    *out_post = p;
+    *out_comment = comment_node;
+
+    return existing;
+}
+
+void upvoteComment()
+{
+    char post_id[20];
+    char comment_id[20];
+    Post *current_post;
+    AddressComment current_comment;
+
+    VoteNode *existing_vote =
+        validateCommentVote(&current_post, &current_comment, post_id, comment_id);
+
+    if (existing_vote == NULL && current_comment == NULL)
+        return;
 
     if (existing_vote != NULL)
     {
         if (existing_vote->vote_type == UPVOTE)
         {
-            printf("Anda sudah memberikan upvote pada komendar #%s di post [%s].\n", comment_id, post_id);
+            printf("Anda sudah memberikan upvote pada komentar #%s di post [%s].\n",
+                   comment_id, post_id);
             return;
         }
         else if (existing_vote->vote_type == DOWNVOTE)
         {
             updateVoteType(existing_vote, UPVOTE);
 
-            removeDownvoteComment(&current_comment);
-            addUpvoteComment(&current_comment);
+            removeDownvoteComment(current_comment);
+            addUpvoteComment(current_comment);
 
-            addUserKarma(current_comment.author_id, 2);
+            char authorID[20];
+            WordToString(current_comment->author, authorID);
+            addUserKarma(authorID, 2);
 
-            printf("Vote Anda pada komentar #%s di post [%s] berhasil diubah menjadi upvote.\n", comment_id, post_id);
+            printf("Vote pada komentar #%s diubah menjadi upvote.\n", comment_id);
             return;
         }
     }
-    else // Belum pernah vote
+    else
     {
-        VoteNode *new_vote_node = newVote(loginID, POST, post_id, UPVOTE);
+        VoteNode *new_vote = newVote(loginID, COMMENT, comment_id, UPVOTE);
+        insertLastVote(votes, new_vote);
 
-        if (new_vote_node == NULL)
-        {
-            printf("Gagal membuat vote baru.\n");
-            return;
-        }
+        addUpvoteComment(current_comment);
 
-        insertLastVote(votes, new_vote_node);
+        char authorID[20];
+        WordToString(current_comment->author, authorID);
+        addUserKarma(authorID, 1);
 
-        addUpvoteComment(&current_comment);
-
-        addUserarma(current_comment.author_id, 1);
-
-        printf("Anda berhasil memberikan upvote pada post [%s].\n", post_id);
-        return;
+        printf("Vote Anda pada komentar #%s di post [%s] berhasil diubah menjadi upvote.\n", comment_id, post_id);
     }
 }
 
-void downvoteComment(const char *post_id, const char *comment_id)
+void downvoteComment()
 {
-    PostAddress post_node = SearchPostByID(posts, (char *)post_id);
-    if (post_node == NULL)
-    {
-        printf("Post dengan ID %s tidak ditemukan!\n", post_id);
-        return;
-    }
+    char post_id[20];
+    char comment_id[20];
+    Post *current_post;
+    AddressComment current_comment;
 
-    CommentAddress comment_node = findCommentByID(post_id, atoi(comment_id));
-    if (comment == NULL)
-    {
-        printf("Komentar #%s tidak ditemukan pada post [%s]!\n", comment_id, post_id);
-        return;
-    }
+    VoteNode *existing_vote =
+        validateCommentVote(&current_post, &current_comment, post_id, comment_id);
 
-    Comment current_comment = CL_INFO(comment_node);
-    if (isStringSame(current_comment->author_id, loginID) == 0)
-    {
-        printf("Anda tidak dapat memberikan vote pada komentar Anda sendiri!\n");
+    if (existing_vote == NULL && current_comment == NULL)
         return;
-    }
-
-    VoteNode *existing_vote = findVote(*votes, loginID, COMMENT, comment_id);
 
     if (existing_vote != NULL)
     {
-        if (existing_vote->vote_type == UPVOTE)
+        if (existing_vote->vote_type == DOWNVOTE)
         {
-            printf("Anda sudah memberikan downvote pada komentar #%s di post [%s].\n", comment_id, post_id);
+            printf("Anda sudah memberikan downvote pada komentar #%s di post [%s].\n",
+                   comment_id, post_id);
             return;
         }
         else if (existing_vote->vote_type == UPVOTE)
         {
-            updateVoteType(existing_vote, UPVOTE);
+            updateVoteType(existing_vote, DOWNVOTE);
 
-            removeUpvoteComment(&current_comment);
-            addDownvoteComment(&current_comment);
+            removeUpvoteComment(current_comment);
+            addDownvoteComment(current_comment);
 
-            addUserKarma(loginID, -2);
+            char authorID[20];
+            WordToString(current_comment->author, authorID);
+            addUserKarma(authorID, -1);
 
-            printf("Vote Anda pada komentar #%s post [%s] berhasil diubah menjadi downvote.\n", comment_id, post_id);
+            printf("Vote pada komentar #%s diubah menjadi upvote.\n", comment_id);
             return;
         }
-    }
-    else // Belum pernah vote
-    {
-        VoteNode *new_vote_node = newVote(loginID, POST, post_id, UPVOTE);
-
-        if (new_vote_node == NULL)
-        {
-            printf("Gagal membuat vote baru.\n");
-            return;
-        }
-
-        insertLastVote(votes, new_vote_node);
-
-        addDownvoteComment(&current_comment);
-
-        addUserKarma(-1);
-
-        printf("Anda berhasil memberikan downvote pada komendar #%s di post [%s].\n", comment_id, post_id);
-        return;
-    }
-}
-
-void undoVoteComment(const char *post_id, const char *comment_id)
-{
-    PostAddress post_node = SearchPostByID(posts, (char *)post_id);
-    if (post_node == NULL)
-    {
-        printf("Post dengan ID %s tidak ditemukan!\n", post_id);
-        return;
-    }
-
-    CommentAddress comment_node = findCommentByID(post_id, atoi(comment_id));
-    if (comment == NULL)
-    {
-        printf("Komentar #%s tidak ditemukan pada post [%s]!\n", comment_id, post_id);
-        return;
-    }
-
-    if (isStringSame(comment->author_id, loginID) == 0)
-    {
-        printf("Anda tidak dapat memberikan vote pada komentar Anda sendiri!\n");
-        return;
-    }
-
-    VoteNode *existing_vote = findVote(*votes, loginID, COMMENT, comment_id);
-    VoteType vote_type = existing_vote->vote_type;
-
-    deleteVoteByParameters(votes, loginID, POST, post_id);
-
-    if (VoteType == UPVOTE)
-    {
-        addUserKarma(CL_INFO(comment_node).author_id, -1);
     }
     else
     {
-        addUserKarma(CL_INFO(comment_node).author_id, 1);
+        VoteNode *new_vote = newVote(loginID, COMMENT, comment_id, UPVOTE);
+        insertLastVote(votes, new_vote);
+
+        addUpvoteComment(current_comment);
+
+        char authorID[20];
+        WordToString(current_comment->author, authorID);
+        addUserKarma(authorID, -2);
+
+        printf("Vote Anda pada komentar #%s di post [%s] berhasil diubah menjadi upvote.\n", comment_id, post_id);
     }
+}
+
+void undoVoteComment()
+{
+    char post_id[20];
+    char comment_id[20];
+    Post *current_post;
+    AddressComment current_comment;
+
+    VoteNode *existing_vote =
+        validateCommentVote(&current_post, &current_comment, post_id, comment_id);
+
+    if (existing_vote == NULL && current_comment == NULL)
+        return;
+
+    if (existing_vote == NULL)
+    {
+        printf("Anda belum memberikan vote pada komentar #%s di post [%s].\n", comment_id, post_id);
+    }
+
+    VoteType vote_type = existing_vote->vote_type;
+
+    deleteVoteByParameters(votes, loginID, COMMENT, comment_id);
+
+    if (vote_type == UPVOTE)
+    {
+        addUserKarma(current_post->author_id, -1);
+        removeUpvoteComment(current_comment);
+    }
+    else
+    {
+        addUserKarma(current_post->author_id, 1);
+        removeDownvoteComment(current_comment);
+    }
+
     printf("Vote Anda pada komentar #%s di post [%s] berhasil dibatalkan.\n", comment_id, post_id);
     return;
 }
-
-void handleUpvoteComment()
-{
-    ADVWORD();
-    if (EndWord)
-    {
-        printf("Format: UPVOTE_COMMENT <POST_ID> <COMMENT_ID>\n");
-        return;
-    }
-
-    char post_id[8];
-    WordToString(currentWord, post_id);
-
-    ADVWORD();
-    if (EndWord)
-    {
-        printf("Format: UPVOTE_COMMENT <POST_ID> <COMMENT_ID>\n");
-        return;
-    }
-
-    char comment_id[8];
-    WordToString(currentWord, comment_id);
-
-    upvoteComment(loginID, post_id, comment_id);
-}
-
-void handleDownvoteComment()
-{
-    ADVWORD();
-    if (EndWord)
-    {
-        printf("Format: UPVOTE_COMMENT <POST_ID> <COMMENT_ID>\n");
-        return;
-    }
-
-    char post_id[8];
-    WordToString(currentWord, post_id);
-
-    ADVWORD();
-    if (EndWord)
-    {
-        printf("Format: DOWNVOTE_COMMENT <POST_ID> <COMMENT_ID>\n");
-        return;
-    }
-
-    char comment_id[8];
-    WordToString(currentWord, comment_id);
-
-    downvoteComment(post_id, comment_id);
-}
-
-void handleUndoVoteComment()
-{
-    ADVWORD();
-    if (EndWord)
-    {
-        printf("Format: UNDO_VOTE_COMMENT <POST_ID> <COMMENT_ID>\n");
-        return;
-    }
-
-    char post_id[8];
-    WordToString(currentWord, post_id);
-
-    ADVWORD();
-    if (EndWord)
-    {
-        printf("Format: UPVOTE_COMMENT <POST_ID> <COMMENT_ID>\n");
-        return;
-    }
-
-    char comment_id[8];
-    WordToString(currentWord, comment_id);
-
-    undoVoteComment(post_id, comment_id);
-}
-    */
