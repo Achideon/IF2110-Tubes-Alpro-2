@@ -216,7 +216,7 @@ VoteNode *validateCommentVote(
     PostAddress post_node = SearchPostByID(posts, post_id);
     if (post_node == NULL)
     {
-        printf("Post [%s] tidak ditemukan!\n", post_id);
+        printf("Post dengan ID %s tidak ditemukan!\n", post_id);
         return NULL;
     }
 
@@ -281,7 +281,7 @@ void upvoteComment()
             WordToString(current_comment->author, authorID);
             addUserKarma(authorID, 2);
 
-            printf("Vote pada komentar #%s diubah menjadi upvote.\n", comment_id);
+            printf("Vote Anda pada komentar #%s di post [%s] berhasil diubah menjadi upvote.\n", comment_id, post_id);
             return;
         }
     }
@@ -296,7 +296,7 @@ void upvoteComment()
         WordToString(current_comment->author, authorID);
         addUserKarma(authorID, 1);
 
-        printf("Vote Anda pada komentar #%s di post [%s] berhasil diubah menjadi upvote.\n", comment_id, post_id);
+        printf("Anda berhasil memberikan upvote pada komentar #%s di post [%s].\n", comment_id, post_id);
     }
 }
 
@@ -317,8 +317,7 @@ void downvoteComment()
     {
         if (existing_vote->vote_type == DOWNVOTE)
         {
-            printf("Anda sudah memberikan downvote pada komentar #%s di post [%s].\n",
-                   comment_id, post_id);
+            printf("Anda sudah memberikan downvote pada komentar #%s di post [%s].\n", comment_id, post_id);
             return;
         }
         else if (existing_vote->vote_type == UPVOTE)
@@ -330,9 +329,9 @@ void downvoteComment()
 
             char authorID[20];
             WordToString(current_comment->author, authorID);
-            addUserKarma(authorID, -1);
+            addUserKarma(authorID, -2);
 
-            printf("Vote pada komentar #%s diubah menjadi upvote.\n", comment_id);
+            printf("Anda berhasil memberikan downvote pada komentar #%s di post [%s].\n", comment_id, post_id);
             return;
         }
     }
@@ -345,7 +344,7 @@ void downvoteComment()
 
         char authorID[20];
         WordToString(current_comment->author, authorID);
-        addUserKarma(authorID, -2);
+        addUserKarma(authorID, -1);
 
         printf("Vote Anda pada komentar #%s di post [%s] berhasil diubah menjadi upvote.\n", comment_id, post_id);
     }
