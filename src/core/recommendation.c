@@ -110,7 +110,8 @@ RecNode* friendRecommendation(char *user_id){
 
             // Tambah ke queue jika belum dikunjungi dan dalam batas depth <= depthLimit (3)
             // dan user belum pernah dikunjungi
-            if (neighborDepth <= depthLimit && searchSocialByUserID(visited, neighbor->user_id) == NULL){
+            // dan user adalah teman dari current_id
+            if (neighborDepth <= depthLimit && searchSocialByUserID(visited, neighbor->user_id) == NULL && isFriend(current_id, neighbor->user_id)){
                 insertLastSocialUser(&visited, neighbor->user_id);
                 enqueueRecNode(&queue, neighbor->user_id, neighborDepth);
             }
@@ -119,13 +120,11 @@ RecNode* friendRecommendation(char *user_id){
                 user adalah frineds of friends (depth 2 atau 3)
                 user belum diikuti
                 user belum ada di list rekomendasi
-                memiliki mutual connections lebih dari 0 (punya teman bersama / friends of friends)
             */
             if (neighborDepth >= 2 && neighborDepth <= depthLimit &&
                 !isStringSame(neighbor->user_id, user_id) &&
                 !isFollowing(userSocial, neighbor->user_id) &&
-                !isUserInRecList(recommendations, neighbor->user_id) && 
-                countMutualConnections(user_id, neighbor->user_id) > 0){
+                !isUserInRecList(recommendations, neighbor->user_id)){
 
                 insertRecNodeSorted(&recommendations, neighbor->user_id, countMutualConnections(user_id, neighbor->user_id));
             }
