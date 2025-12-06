@@ -18,6 +18,10 @@
 #include "../adt/comment.h"
 
 int loadData(){
+    if (isUserLoggedIn()){
+        printf("Gagal melakukan load data. Silakan logout terlebih dahulu.\n");
+        return 0;
+    }
     printf("Masukkan nama folder penyimpanan: ");
     STARTWORD();
 
@@ -53,14 +57,20 @@ int loadData(){
         PostAddress tempPost = posts;
         while (tempPost != NULL) {
             PostAddress nextPost = PL_NEXT(tempPost);
+            DeallocateNode(tempPost->info.comments);
             free(tempPost);
             tempPost = nextPost;
         }
         posts = NULL;
 
-        SubGrodditList *tempSubgroddit = subgroddits;;
+        SubGrodditList *tempSubgroddit = subgroddits;
         while (tempSubgroddit != NULL) {
             SubGrodditAddress nextSubgroddit = SL_NEXT(tempSubgroddit->head);
+            while (nextSubgroddit != NULL) {
+                SubGrodditAddress toFree = nextSubgroddit->next;
+                free(nextSubgroddit);
+                nextSubgroddit = toFree;
+            }
             free(tempSubgroddit);
             tempSubgroddit = NULL; 
         }
@@ -68,8 +78,16 @@ int loadData(){
 
         VoteList *tempVotes = votes;
         while (tempVotes != NULL) {
-            AddressVote nextVote = tempVotes->head->next;
-            free(tempVotes);
+            AddressVote nextVote = tempVotes->head;
+            while (nextVote != NULL)
+            {
+                AddressVote toFree = nextVote->next;
+                free(nextVote->info);
+                free(nextVote);
+                nextVote = toFree;
+            }
+            
+            free(tempVotes);    
             tempVotes = NULL; 
         }
         votes = NULL;
