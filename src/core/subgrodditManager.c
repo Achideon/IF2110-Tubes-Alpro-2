@@ -231,13 +231,19 @@ void viewSubgroddit() {
     printf("Jumlah post: %d\n", count);
     printf("══════════════════════════════════════════════\n");
 
-    for (int i = 0; i < count; i++) {
-        Post *post = &PL_INFO(arr[i]);
-        printf("[%s] (↑ %d | ↓ %d)\n", post->id, post->upvotes, post->downvotes);
-        printf("Judul : %s\n", post->title);
-        printf("Author  : %s\n", post->author_id);  
-        printf("----------------------------------------------\n");
-    }
+for (int i = 0; i < count; i++) {
+    Post *post = &PL_INFO(arr[i]);
+
+    // Ambil user author
+    User author = getUserByID(post->author_id);
+
+    printf("[%s] (↑ %d | ↓ %d)\n", post->id, post->upvotes, post->downvotes);
+    printf("Judul   : %s\n", post->title);
+    printf("Author  : %s\n", author.username);
+    printf("Tanggal : %s", ctime(&post->created_at));  
+    printf("----------------------------------------------\n");
+}
+
 
     free(arr);
 }
