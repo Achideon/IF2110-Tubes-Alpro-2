@@ -340,7 +340,7 @@ void downvoteComment()
         VoteNode *new_vote = newVote(loginID, COMMENT, comment_id, UPVOTE);
         insertLastVote(votes, new_vote);
 
-        addUpvoteComment(current_comment);
+        addDownvoteComment(current_comment);
 
         char authorID[20];
         WordToString(current_comment->author, authorID);
