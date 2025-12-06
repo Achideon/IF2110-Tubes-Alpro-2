@@ -7,7 +7,7 @@ VoteNode *validatePostVote(
 {
 
     ADVWORD();
-    copyString(post_id, currentWordToString());
+    WordToString(currentWord, post_id);
 
     int len = stringLength(post_id);
     if (len > 0 && post_id[len - 1] == ';')
@@ -196,13 +196,13 @@ VoteNode *validateCommentVote(
     char *comment_id)
 {
     ADVWORD();
-    copyString(post_id, currentWordToString());
+    WordToString(currentWord, post_id);
     int len = stringLength(post_id);
     if (len > 0 && post_id[len - 1] == ';')
         post_id[len - 1] = '\0';
 
     ADVWORD();
-    copyString(comment_id, currentWordToString());
+    WordToString(currentWord, comment_id);
     int len2 = stringLength(comment_id);
     if (len2 > 0 && comment_id[len2 - 1] == ';')
         comment_id[len2 - 1] = '\0';

@@ -6,6 +6,7 @@
 #include "../adt/user.h"
 #include "../adt/mesinkata.h"
 #include "../utils/string.h"
+#include "post.h"
 
 void registerUser()
 {
@@ -111,7 +112,7 @@ void profile(Word username)
         char printTime[25];
         strftime(printTime, sizeof(printTime), "%Y-%m-%d %H:%M:%S", localtime(&query.created_at));
         printf("Account Created:: %s\n", printTime);
-        printf("Posts: \n");
+        printf("Posts: %d\n", countUserPosts(UserID));
         printf("Comments: \n");
         printf("Followers: \n");
         printf("Following: \n");

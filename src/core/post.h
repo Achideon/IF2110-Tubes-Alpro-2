@@ -26,9 +26,7 @@ extern char currentChar;
 /* COMMENT GLOBALS & HELPERS */
 static int nextCommentID = 1;
 
-boolean getPost(PostAddress L, char *post_id, Post *outputPost);
-boolean isPostExist(PostAddress L, char *post_id);
-char *currentWordToString();
+int countUserPosts(char *user_id);
 
 void commandPost();
 void commandViewPost();

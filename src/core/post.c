@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include <time.h>
 #include "post.h"
+#include "../adt/user.h"
 
 /* =========================================================================
  * HELPER FUNCTIONS
@@ -147,6 +148,23 @@ boolean getPost(PostAddress L, char *post_id, Post *outputPost)
         return true;
     }
     return false;
+}
+
+int countUserPosts(char *user_id)
+{
+    int count = 0;
+    PostAddress current = posts;
+
+    while (current != NULL)
+    {
+        if (isStringSame(current->info.author_id, user_id))
+        {
+            count++;
+        }
+        current = current->next;
+    }
+
+    return count;
 }
 
 void generatePostId(PostAddress L, char *output)

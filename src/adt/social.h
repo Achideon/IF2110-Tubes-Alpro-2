@@ -2,15 +2,15 @@
 #define SOCIAL_H
 #include "boolean.h"
 #include "mesinkata.h"
-typedef struct FollowNode* FollowAddress;
+typedef struct FollowNode *FollowAddress;
 
-typedef struct FollowNode 
+typedef struct FollowNode
 {
     char user_id[8];
     FollowAddress next;
 } FollowNode;
 
-typedef struct 
+typedef struct
 {
     char user_id[8];
     FollowAddress followers;
@@ -18,7 +18,7 @@ typedef struct
 } Social;
 
 typedef struct SocialNode SocialNode;
-typedef SocialNode* SocialAddress;
+typedef SocialNode *SocialAddress;
 
 struct SocialNode
 {
@@ -53,7 +53,13 @@ boolean isSocialListEmpty(SocialAddress list);
 void insertLastSocialUser(SocialList *list, char *user_id);
 
 // Mencari user sosial berdasarkan user_id
-Social* searchSocialByUserID(SocialAddress list, char *user_id);
+Social *searchSocialByUserID(SocialAddress list, char *user_id);
+
+// Menghitung jumlah followers berdasarkan user_id
+int countUserFollowers(char *user_id);
+
+// Menghitung jumlah following berdasarkan user_id
+int countUserFollowing(char *user_id);
 
 // Menambahkan follower ke user sosial ke bagian belakang daftar followers
 boolean addFollower(Social *s, char *follower_id);
@@ -82,7 +88,7 @@ void follower(Word targetUsername);
 // Mencetak daftar following
 void printFollowing(FollowAddress following);
 
-// Menampilkan following dari user tertentu 
+// Menampilkan following dari user tertentu
 void following(Word targetUsername);
 
 // Helper queue pop for BFS
