@@ -205,6 +205,8 @@ void saveData(){
     if (!isDirectoryExist(full_path)) {
         mkdir(full_path, 0755);
         printf("Folder '%s' tidak ditemukan. Folder baru telah dibuat.\n", dir_path);
+    }else{
+        printf("Folder '%s' ditemukan. Data akan disimpan di folder tersebut.\n", dir_path);
     }
     saveUser(dir_path);
     savePost(dir_path);
