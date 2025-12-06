@@ -174,6 +174,10 @@ boolean isFriend(char *user_id, char *target_id){
 
 // Output rekomendasi teman dengan mutual connection
 void printFriendRecommendations(char *user_id){
+    if (isUserLoggedIn() == false){
+        printf("Gagal menampilkan rekomendasi teman. Silakan login terlebih dahulu.\n");
+        return;
+    }
     RecNode *recommendations = friendRecommendation(user_id);
     if (recommendations == NULL){
         printf("Tidak ada rekomendasi teman saat ini.\n");
