@@ -227,6 +227,12 @@ void follow(Word targetUsername, char *loginID)
         return;
     }
 
+    if(isStringSame(targetUser.userID, loginID))
+    {
+        printf("Anda tidak dapat mengikuti diri sendiri.\n");
+        return;
+    }
+
     Social *userSocial = searchSocialByUserID(socialList, loginID);
     Social *targetSocial = searchSocialByUserID(socialList, targetUser.userID);
 
@@ -274,9 +280,16 @@ void unfollow(Word targetUsername, char *loginID)
         return;
     }
 
+    if (isStringSame(targetUser.userID, loginID))
+    {
+        printf("Anda tidak dapat berhenti mengikuti diri sendiri.\n");
+        return;
+    }
+    
     Social *userSocial = searchSocialByUserID(socialList, loginID);
     Social *targetSocial = searchSocialByUserID(socialList, targetUser.userID);
 
+    
     if (userSocial == NULL || targetSocial == NULL)
     {
         printf("Gagal berhenti mengikuti %s. User tidak ditemukan.\n", targetUsernameStr);
