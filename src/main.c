@@ -13,6 +13,7 @@
 #include "core/subgroddit.h"
 #include "core/subgrodditManager.h"
 #include "core/fitur_voting.h"
+#include "core/recommendation.h"
 
 ListUser *users = NULL;
 PostNode *posts = NULL;
@@ -104,6 +105,10 @@ int main()
         {
             ADVWORD();
             following(currentWord);
+        }
+        else if (IsSameWord(command, "FRIEND_RECOMMENDATION\0"))
+        {
+            printFriendRecommendations(loginID);
         }
         else if (IsSameWord(command, "POST\0"))
         {
