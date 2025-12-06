@@ -405,149 +405,9 @@ void following(Word targetUsername)
     printFollowing(userSocial->following);
 }
 
-// Helper queue pop for BFS
-static boolean dequeueSocialUser(SocialList *list, char *user_id)
-{
-    if (list == NULL || isSocialListEmpty(*list))
-    {
-        return false;
-    }
 
-    SocialAddress first = *list;
-    copyString(user_id, first->info.user_id);
-    *list = first->next;
-    free(first);
-    return true;
-}
-// Fitur untuk Following Recommendation (BONUS)
-// Merekomendasikan teman berdasarkan followers of followers
-SocialList friendRecommendation(char *user_id)
-{
-    SocialList emptyList = NULL;
-    createSocialList(&emptyList);
-
-    if (isUserLoggedIn() == false)
-    {
-        printf("Gagal merekomendasikan teman. Silakan login terlebih dahulu.\n");
-        return emptyList;
-    }
-
-    SocialList recommendations = NULL;
-    createSocialList(&recommendations);
-
-    Social *userSocial = searchSocialByUserID(socialList, user_id);
-    if (userSocial == NULL)
-    {
-        return recommendations;
-    }
-
-    SocialList visited = NULL;
-    SocialList queue = NULL;
-    createSocialList(&visited);
-    createSocialList(&queue);
-
-    insertLastSocialUser(&visited, user_id);
-    insertLastSocialUser(&queue, user_id);
-
-    char current_id[8];
-    while (dequeueSocialUser(&queue, current_id))
-    {
-        Social *current = searchSocialByUserID(socialList, current_id);
-        if (current == NULL)
-        {
-            continue;
-        }
-
-        FollowAddress neighbor = current->following;
-        while (neighbor != NULL)
-        {
-            if (searchSocialByUserID(visited, neighbor->user_id) == NULL)
-            {
-                insertLastSocialUser(&visited, neighbor->user_id);
-                insertLastSocialUser(&queue, neighbor->user_id);
-            }
-
-            if (!isStringSame(neighbor->user_id, user_id) &&
-                !isFollowing(userSocial, neighbor->user_id) &&
-                searchSocialByUserID(recommendations, neighbor->user_id) == NULL)
-            {
-                insertLastSocialUser(&recommendations, neighbor->user_id);
-            }
-
-            neighbor = neighbor->next;
-        }
-    }
-
-    return recommendations;
-}
-
-// Hitung Mutual Connection untuk rekomendasi teman
-int countMutualConnections(char *user_id, char *target_id)
-{
-    Social *userSocial = searchSocialByUserID(socialList, user_id);
-    Social *targetSocial = searchSocialByUserID(socialList, target_id);
-    if (userSocial == NULL || targetSocial == NULL)
-    {
-        return 0;
-    }
-
-    int mutualCount = 0;
-    FollowAddress userFollower = userSocial->followers;
-    while (userFollower != NULL)
-    {
-        if (isFollower(targetSocial, userFollower->user_id))
-        {
-            mutualCount++;
-        }
-        userFollower = userFollower->next;
-    }
-    return mutualCount;
-}
-
-// Fungsi untuk apakah user sudah terkoneksi
-boolean isConnected(char *user_id, char *target_id)
-{
-    Social *userSocial = searchSocialByUserID(socialList, user_id);
-    if (userSocial == NULL)
-    {
-        return false;
-    }
-
-    FollowAddress follower = userSocial->followers;
-    while (follower != NULL)
-    {
-        if (isStringSame(follower->user_id, target_id))
-        {
-            return true;
-        }
-        follower = follower->next;
-    }
-    return false;
-}
-
-// Output rekomendasi teman dengan mutual connection
-void printFriendRecommendations(char *user_id)
-{
-    SocialList recommendations = friendRecommendation(user_id);
-    if (isSocialListEmpty(recommendations))
-    {
-        printf("Tidak ada rekomendasi teman saat ini.\n");
-        return;
-    }
-
-    printf("Rekomendasi Teman untuk Anda:\n");
-    SocialAddress temp = recommendations;
-    while (temp != NULL)
-    {
-        int mutualConnections = countMutualConnections(user_id, temp->info.user_id);
-        User recommendedUser = getUserByID(temp->info.user_id);
-        printf("- %s (Mutual Connections: %d)\n", recommendedUser.username, mutualConnections);
-        temp = temp->next;
-    }
-}
-
-boolean isFollower(Social *s, char *follower_id)
-{
+// Mengecek apakah user diikuti oleh follower_id
+boolean isFollower(Social *s, char *follower_id){
     FollowAddress temp = s->followers;
     while (temp != NULL)
     {
@@ -560,8 +420,8 @@ boolean isFollower(Social *s, char *follower_id)
     return false;
 }
 
-boolean isFollowing(Social *s, char *following_id)
-{
+// Mengecek apakah user mengikuti following_id
+boolean isFollowing(Social *s, char *following_id){
     FollowAddress temp = s->following;
     while (temp != NULL)
     {
@@ -573,3 +433,4 @@ boolean isFollowing(Social *s, char *following_id)
     }
     return false;
 }
+

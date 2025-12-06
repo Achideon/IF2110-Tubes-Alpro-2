@@ -91,24 +91,10 @@ void printFollowing(FollowAddress following);
 // Menampilkan following dari user tertentu
 void following(Word targetUsername);
 
-// Helper queue pop for BFS
-static boolean dequeueSocialUser(SocialList *list, char *user_id);
-
-// Fitur untuk Following Recommendation (BONUS)
-// Merekomendasikan teman berdasarkan followers of followers
-SocialList friendRecommendation(char *user_id);
-
-// Hitung Mutual Connection untuk rekomendasi teman
-int countMutualConnections(char *user_id, char *target_id);
-
-// Fungsi untuk apakah user sudah terkoneksi
-boolean isConnected(char *user_id, char *target_id);
-
-// Output rekomendasi teman dengan mutual connection
-void printFriendRecommendations(char *user_id);
-
+// Mengecek apakah user diikuti oleh follower_id
 boolean isFollower(Social *s, char *follower_id);
 
+// Mengecek apakah user mengikuti following_id
 boolean isFollowing(Social *s, char *following_id);
 
 #endif
