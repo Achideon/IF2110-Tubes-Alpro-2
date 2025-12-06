@@ -468,7 +468,7 @@ void loadComment(char* full_path){
     {
         boolean rowValid = true;
         boolean validNumber = true;
-        char debug[100];
+        // char debug[100];
         comment_id = WordToInt(currentWord, &validNumber);
         if (!validNumber) rowValid = false;
         ADVWORDFILE();
@@ -488,8 +488,8 @@ void loadComment(char* full_path){
         content = currentWord;
         ADVWORDFILE();
 
-        WordToString(currentWord, debug);
-        printf("DEBUG: currentWord = %s\n", debug);
+        // WordToString(currentWord, debug);
+        // printf("DEBUG: currentWord = %s\n", debug);
 
         validNumber = true;
         upvotes = WordToInt(currentWord, &validNumber);
