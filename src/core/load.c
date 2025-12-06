@@ -1,8 +1,8 @@
 #define _XOPEN_SOURCE
 
 #include <stdio.h>
-#include <string.h> 
-#include <time.h> 
+#include <string.h>
+#include <time.h>
 #include <sys/stat.h>
 #include "load.h"
 #include "../main.h"
@@ -17,8 +17,10 @@
 #include "../adt/social.h"
 #include "../adt/comment.h"
 
-int loadData(){
-    if (isUserLoggedIn()){
+int loadData()
+{
+    if (isUserLoggedIn())
+    {
         printf("Gagal melakukan load data. Silakan logout terlebih dahulu.\n");
         return 0;
     }
@@ -36,13 +38,14 @@ int loadData(){
 
     WordToString(currentWord, file_name);
     // snprintf(dir_path, NMax+6, "../data/%s", file_name); // buat debugging
-    snprintf(dir_path, NMax+6, "data/%s", file_name); // buat run di root
+    snprintf(dir_path, NMax + 6, "data/%s", file_name); // buat run di root
 
-    if (!isDirectoryExist(dir_path)) {
+    if (!isDirectoryExist(dir_path))
+    {
         printf("\n");
         printf("Folder '%s' tidak ditemukan atau bukan direktori yang valid!\n", dir_path);
         printf("Proses loading dibatalkan.\n");
-        return 0; 
+        return 0;
     }
 
     sprintf(user_path, "./%s/user.csv", dir_path);
@@ -51,60 +54,76 @@ int loadData(){
     sprintf(vote_path, "./%s/voting.csv", dir_path);
     sprintf(social_path, "./%s/social.csv", dir_path);
     sprintf(comment_path, "./%s/comment.csv", dir_path);
-    
-    if (users == NULL) {
+
+    if (users == NULL)
+    {
         loadUser(user_path);
-    }else{
+    }
+    else
+    {
         printf("Data user sudah dimuat. Lewati proses pemuatan user.\n");
     }
-    if (posts == NULL) {
+    if (posts == NULL)
+    {
         loadPost(post_path);
         loadComment(comment_path);
-    }else{
+    }
+    else
+    {
         printf("Data post sudah dimuat. Lewati proses pemuatan post.\n");
     }
 
-    if (subgroddits == NULL || subgroddits->head == NULL) {
+    if (subgroddits == NULL || subgroddits->head == NULL)
+    {
         loadSubgroddit(sub_path);
-    }else{
+    }
+    else
+    {
         printf("Data subgroddit sudah dimuat. Lewati proses pemuatan subgroddit.\n");
     }
 
-    if (votes == NULL) {
+    if (votes == NULL)
+    {
         loadVoting(vote_path);
-    }else{
+    }
+    else
+    {
         printf("Data voting sudah dimuat. Lewati proses pemuatan voting.\n");
     }
-    
+
     if (socialList == NULL)
     {
         loadSocial(social_path);
-    }else{
+    }
+    else
+    {
         printf("Data social sudah dimuat. Lewati proses pemuatan social.\n");
     }
-    
-    printf("Proses loading berhasil!\n");
+
+    printf("Proses loading berhasil!\n\n");
     return 1;
 }
 
-void loadUser(char* full_path){
+void loadUser(char *full_path)
+{
     boolean valid_karma;
     User newUser;
-    
-    char timestampStr[NMax * 2]; 
+
+    char timestampStr[NMax * 2];
     struct tm tm_info;
 
     STARTWORDFILE(full_path);
-    
 
-    for (int i = 0; i < 5; i++) {
-        if (!EndWordFile) {
-            ADVWORDFILE(); 
+    for (int i = 0; i < 5; i++)
+    {
+        if (!EndWordFile)
+        {
+            ADVWORDFILE();
         }
     }
 
-   
-    while (!EndWordFile) {
+    while (!EndWordFile)
+    {
         WordToString(currentWord, newUser.userID);
         ADVWORDFILE();
 
@@ -115,7 +134,7 @@ void loadUser(char* full_path){
         ADVWORDFILE();
 
         newUser.karma = WordToInt(currentWord, &valid_karma);
-        ADVWORDFILE(); 
+        ADVWORDFILE();
 
         tm_info.tm_sec = 0;
         tm_info.tm_min = 0;
@@ -128,65 +147,73 @@ void loadUser(char* full_path){
         tm_info.tm_isdst = 0;
 
         WordToString(currentWord, timestampStr);
-        if (strptime(timestampStr, "%Y-%m-%d %H:%M:%S", &tm_info) == NULL) {
+        if (strptime(timestampStr, "%Y-%m-%d %H:%M:%S", &tm_info) == NULL)
+        {
             newUser.created_at = (time_t)0;
-        } else {
+        }
+        else
+        {
             newUser.created_at = mktime(&tm_info);
         }
 
         ADVWORDFILE();
-        insertLastUser(&users, newUser); 
+        insertLastUser(&users, newUser);
     }
 
     // printUserList(users); //debugging
 }
 
-void loadPost(char* full_path){
+void loadPost(char *full_path)
+{
     boolean valid_int;
-    Post newPost; 
+    Post newPost;
 
-    char timestampStr[NMax * 2]; 
+    char timestampStr[NMax * 2];
     struct tm tm_info;
-    char id[8];               // "POST001"
-    char sub_id[8];           // "SUB001"
-    char author_id[8];        // "USER001"
+    char id[8];        // "POST001"
+    char sub_id[8];    // "SUB001"
+    char author_id[8]; // "USER001"
     char title[MAX_TITLE_LEN];
     char content[MAX_CONTENT_LEN];
     time_t created_at;
     int upvotes;
     int downvotes;
-    
+
     STARTWORDFILE(full_path);
-    
-    if (EndWordFile) {
+
+    if (EndWordFile)
+    {
         printf("Peringatan: File post.csv (%s) tidak dapat dibaca atau kosong. Skip loading post.\n", full_path);
         return;
     }
 
-    for (int i = 0; i < 8; i++) {
-        if (!EndWordFile) {
-            ADVWORDFILE(); 
+    for (int i = 0; i < 8; i++)
+    {
+        if (!EndWordFile)
+        {
+            ADVWORDFILE();
         }
     }
 
     int postCount = 0;
-    while (!EndWordFile) {
+    while (!EndWordFile)
+    {
 
         WordToString(currentWord, newPost.id);
         ADVWORDFILE();
-        
+
         WordToString(currentWord, newPost.sub_id);
         ADVWORDFILE();
-        
+
         WordToString(currentWord, newPost.author_id);
         ADVWORDFILE();
-        
+
         WordToString(currentWord, newPost.title);
         ADVWORDFILE();
-        
+
         WordToString(currentWord, newPost.content);
         ADVWORDFILE();
-        
+
         WordToString(currentWord, timestampStr);
 
         newPost.comments = NULL; // benerin ini nanti pake load comment
@@ -201,20 +228,23 @@ void loadPost(char* full_path){
         tm_info.tm_yday = 0;
         tm_info.tm_isdst = 0;
 
-        if (strptime(timestampStr, "%Y-%m-%d %H:%M:%S", &tm_info) == NULL) {
+        if (strptime(timestampStr, "%Y-%m-%d %H:%M:%S", &tm_info) == NULL)
+        {
             created_at = 0;
-        } else {
+        }
+        else
+        {
             created_at = mktime(&tm_info);
         }
         newPost.created_at = created_at;
-        ADVWORDFILE(); 
-                
+        ADVWORDFILE();
+
         newPost.upvotes = WordToInt(currentWord, &valid_int);
-        ADVWORDFILE(); 
-        
+        ADVWORDFILE();
+
         newPost.downvotes = WordToInt(currentWord, &valid_int);
         ADVWORDFILE();
-        InsertLastPost((PostAddress *)&posts, newPost); 
+        InsertLastPost((PostAddress *)&posts, newPost);
         postCount++;
     }
 
@@ -225,55 +255,62 @@ void loadPost(char* full_path){
     //     PrintPostDetail(posts->info);
     //     posts = posts->next;
     // }
-    
 }
 
-void loadSubgroddit(char* full_path){
-    SubGroddit newSubgroddit; 
-    
-    if (subgroddits == NULL) {
-        subgroddits = (SubGrodditList *) malloc(sizeof(SubGrodditList));
-        if (subgroddits == NULL) {
+void loadSubgroddit(char *full_path)
+{
+    SubGroddit newSubgroddit;
+
+    if (subgroddits == NULL)
+    {
+        subgroddits = (SubGrodditList *)malloc(sizeof(SubGrodditList));
+        if (subgroddits == NULL)
+        {
             printf("Error: Gagal alokasi memori untuk SubGrodditList.\n");
             return;
         }
-        createSubGrodditList(subgroddits); 
+        createSubGrodditList(subgroddits);
     }
-    
-    char id[MAX_SUBGRODDIT_ID_LEN]; 
+
+    char id[MAX_SUBGRODDIT_ID_LEN];
     char name[MAX_SUBGRODDIT_NAME_LEN];
-    
+
     STARTWORDFILE(full_path);
-    
-    if (EndWordFile) {
+
+    if (EndWordFile)
+    {
         printf("Peringatan: File subgroddit.csv (%s) tidak dapat dibaca atau kosong. Skip loading subgroddit.\n", full_path);
         return;
     }
 
-    for (int i = 0; i < 2; i++) { 
-        if (!EndWordFile) {
-            ADVWORDFILE(); 
+    for (int i = 0; i < 2; i++)
+    {
+        if (!EndWordFile)
+        {
+            ADVWORDFILE();
         }
     }
 
     int subCount = 0;
-    while (!EndWordFile) {
+    while (!EndWordFile)
+    {
         WordToString(currentWord, id);
         ADVWORDFILE();
 
         WordToString(currentWord, name);
         ADVWORDFILE();
 
-        CreateSubGroddit(&newSubgroddit, id, name); 
+        CreateSubGroddit(&newSubgroddit, id, name);
 
-        if (InsertLastSubGroddit(&(subgroddits->head), newSubgroddit) != NULL) {
+        if (InsertLastSubGroddit(&(subgroddits->head), newSubgroddit) != NULL)
+        {
             subgroddits->length++;
             subCount++;
         }
     }
 
     // printf("DEBUG: Berhasil memuat %d subgroddit dari %s\n", subgroddits->length, full_path);
-    
+
     // SubGrodditAddress p = subgroddits->head;
     // for (int i = 0; i < subCount; i++)
     // {
@@ -282,10 +319,11 @@ void loadSubgroddit(char* full_path){
     //         printf("Nama    : %s\n\n", SL_INFO(p).name);
     //         p = SL_NEXT(p);
     //     }
-    // } 
+    // }
 }
 
-void loadVoting(char* full_path){
+void loadVoting(char *full_path)
+{
     if (votes == NULL)
     {
         votes = (VoteList *)malloc(sizeof(VoteList));
@@ -298,7 +336,7 @@ void loadVoting(char* full_path){
     }
 
     char user_id[8];
-    char target_type_str[10]; 
+    char target_type_str[10];
     char target_id[8];
     char vote_type_str[10];
 
@@ -331,7 +369,7 @@ void loadVoting(char* full_path){
         ADVWORDFILE();
 
         WordToString(currentWord, vote_type_str);
-        ADVWORDFILE(); 
+        ADVWORDFILE();
 
         TargetType ttype;
         if (isStringSame(target_type_str, "POST"))
@@ -345,7 +383,7 @@ void loadVoting(char* full_path){
         else
         {
             printf("Peringatan: TargetType tidak valid (%s). Menggunakan default POST.\n", target_type_str);
-            ttype = POST; 
+            ttype = POST;
         }
 
         VoteType vtype;
@@ -367,7 +405,7 @@ void loadVoting(char* full_path){
 
         if (newV != NULL)
         {
-            insertLastVote(votes, newV); 
+            insertLastVote(votes, newV);
             voteCount++;
         }
         else
@@ -377,16 +415,15 @@ void loadVoting(char* full_path){
     }
     // printf("endwordfile : %d\n", EndWordFile);
     // // printf("DEBUG: Berhasil memuat %d vote dari %s.\n", voteCount, full_path);
-    
-    
+
     // if (votes == NULL || isVoteListEmpty(*votes)) {
     //     // printf("DEBUG_VOTE_PRINT: VoteList kosong atau gagal dimuat.\n");
     //     return;
     // }
-    
-    // AddressVote temp = votes->head; 
+
+    // AddressVote temp = votes->head;
     // int print_idx = 1;
-    
+
     // printf("\n--- DEBUG: Hasil Pemuatan Voting ---\n");
     // while (temp != NULL)
     // {
@@ -394,21 +431,22 @@ void loadVoting(char* full_path){
 
     //     const char *target_type_str_dbg = (v->target_type == POST) ? "POST" : "COMMENT";
     //     const char *vote_type_str_dbg = (v->vote_type == UPVOTE) ? "UPVOTE" : "DOWNVOTE";
-        
+
     //     printf("Record [%d]   :\n", print_idx);
     //     printf("User ID       : %s\n", v->user_id);
     //     printf("Target Type   : %s\n", target_type_str_dbg);
     //     printf("Target ID     : %s\n", v->target_id);
-    //     printf("Vote Type     : %s\n", vote_type_str_dbg); 
-        
-    //     temp = temp->next; 
+    //     printf("Vote Type     : %s\n", vote_type_str_dbg);
+
+    //     temp = temp->next;
     //     print_idx++;
     // }
     // printf("--- Akhir Hasil Pemuatan Voting ---\n");
     // END DEBUGGING SECTION
 }
 
-void loadSocial(char* full_path){
+void loadSocial(char *full_path)
+{
     char user_id[8];
     char following_id[8];
     int socialCount = 0;
@@ -437,12 +475,14 @@ void loadSocial(char* full_path){
         ADVWORDFILE();
 
         Social *s = searchSocialByUserID(socialList, user_id);
-        if(s == NULL){
+        if (s == NULL)
+        {
             insertLastSocialUser(&socialList, user_id);
             s = searchSocialByUserID(socialList, user_id);
         }
         Social *t = searchSocialByUserID(socialList, following_id);
-        if(t == NULL){
+        if (t == NULL)
+        {
             insertLastSocialUser(&socialList, following_id);
             t = searchSocialByUserID(socialList, following_id);
         }
@@ -469,7 +509,8 @@ void loadSocial(char* full_path){
     // }
 }
 
-void loadComment(char* full_path){
+void loadComment(char *full_path)
+{
     char comment_id_str[8];
     int comment_id;
     char post_id[8];
@@ -482,14 +523,17 @@ void loadComment(char* full_path){
 
     STARTWORDFILE(full_path);
 
-    if (EndWordFile) {
+    if (EndWordFile)
+    {
         printf("Peringatan: File comment.csv (%s) tidak dapat dibaca atau kosong. Skip loading comment.\n", full_path);
         return;
     }
 
-    for (int i = 0; i < 7; i++) {
-        if (!EndWordFile) {
-            ADVWORDFILE(); 
+    for (int i = 0; i < 7; i++)
+    {
+        if (!EndWordFile)
+        {
+            ADVWORDFILE();
         }
     }
 
@@ -499,9 +543,10 @@ void loadComment(char* full_path){
         boolean validNumber = true;
         // char debug[100];
         comment_id = WordToInt(currentWord, &validNumber);
-        if (!validNumber) rowValid = false;
+        if (!validNumber)
+            rowValid = false;
         ADVWORDFILE();
-        
+
         validNumber = true;
         WordToString(currentWord, post_id);
         ADVWORDFILE();
@@ -511,9 +556,10 @@ void loadComment(char* full_path){
 
         validNumber = true;
         parent_id = WordToInt(currentWord, &validNumber);
-        if (!validNumber) rowValid = false;
+        if (!validNumber)
+            rowValid = false;
         ADVWORDFILE();
-        
+
         content = currentWord;
         ADVWORDFILE();
 
@@ -522,36 +568,42 @@ void loadComment(char* full_path){
 
         validNumber = true;
         upvotes = WordToInt(currentWord, &validNumber);
-        if (!validNumber) rowValid = false;
+        if (!validNumber)
+            rowValid = false;
         ADVWORDFILE();
 
         validNumber = true;
         downvotes = WordToInt(currentWord, &validNumber);
-        if (!validNumber) rowValid = false;
+        if (!validNumber)
+            rowValid = false;
         ADVWORDFILE();
 
-        if (!rowValid) {
+        if (!rowValid)
+        {
             printf("Peringatan: Data komentar tidak valid, baris dilewati.\n");
             continue;
         }
 
         PostAddress postAddr = SearchPostByID(posts, post_id);
 
-        if (postAddr != NULL) {
+        if (postAddr != NULL)
+        {
             AddressComment newComment = CreateComment(comment_id, author_id, content, content);
-            if (newComment == NULL) {
+            if (newComment == NULL)
+            {
                 printf("Peringatan: Gagal membuat komentar ID %d.\n", comment_id);
                 continue;
             }
             nextCommentID++;
             newComment->upvotes = upvotes;
             newComment->downvotes = downvotes;
-            InsertComment(&postAddr->info.comments,parent_id, newComment);
-        } else {
+            InsertComment(&postAddr->info.comments, parent_id, newComment);
+        }
+        else
+        {
             printf("Peringatan: Post dengan ID %s tidak ditemukan untuk komentar ID %d.\n", post_id, comment_id);
         }
     }
-    
 }
 // int main(){
 //     loadData();
