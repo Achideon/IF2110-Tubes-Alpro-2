@@ -105,6 +105,13 @@ void viewSubgroddit() {
         return;
     }
 
+    // validasi kekosongan subgroddit
+    if (subgroddits == NULL || subgroddits->head == NULL) {
+        printf("Belum ada subgroddit yang terdaftar.\n");
+        return;
+    }
+
+
     // validasi <NAME> <MODE> <ORDER> dari input command/
     ADVWORD();
     if (EndWord) {
@@ -137,12 +144,6 @@ void viewSubgroddit() {
     WordToString(name, nameStr);
     WordToString(modeW, modeStr);
     WordToString(orderW, orderStr);
-
-    // validasi kekosongan subgroddit
-    if (subgroddits == NULL || subgroddits->head == NULL) {
-        printf("Belum ada subgroddit yang terdaftar.\n");
-        return;
-    }
 
     // cari subgroddit berdasar name
     SubGrodditAddress node = findSubGrodditByName(*subgroddits, name);
