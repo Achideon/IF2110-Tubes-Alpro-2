@@ -43,6 +43,10 @@ void removeDownvotePost(Post *p)
     p->downvotes--;
 }
 
+int getPostIDNumber(char *post_id){
+    return (post_id[1] - 48) * 100 + (post_id[2] - 48) * 10 + (post_id[3] - 48);
+}
+
 void PrintPostDetail(Post p, ListUser *L) {
     printf("Post ID : %s\n", p.id);
     printf("Sub     : %s\n", p.sub_id);

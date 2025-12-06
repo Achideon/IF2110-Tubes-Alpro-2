@@ -34,6 +34,7 @@ void addUpvotePost(Post *p);
 void addDownvotePost(Post *p);
 void removeUpvotePost(Post *p);
 void removeDownvotePost(Post *p);
+int getPostIDNumber(char *post_id);
 void PrintPostDetail(Post p, ListUser *L);
 
 

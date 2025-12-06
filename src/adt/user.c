@@ -136,7 +136,6 @@ User getUserByID(char* userID){
         }
     }
     if(found) return Ltemp->info;
-    printf("User tidak ditemukan!\n");
     User emptyUser;
     createUser(&emptyUser);
     return emptyUser;

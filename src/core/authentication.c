@@ -127,9 +127,7 @@ void profile(Word username)
         printf("Following: %d\n", countUserFollowing(UserID));
 
         Social *userSocial = searchSocialByUserID(socialList, loginID);
-        if (userSocial == NULL)
-            printf("\nAnda belum mengikuti pengguna ini.\n");
-        else
+        if (userSocial != NULL)
             printf("\nAnda mengikuti pengguna ini.\n");
 
         printRecentPosts(UserID);

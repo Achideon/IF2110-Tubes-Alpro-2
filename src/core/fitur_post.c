@@ -39,9 +39,10 @@ static void StringToWordLocal(const char *s, Word *w)
     }
 }
 
-static int getNextCommentID()
+static int getNextCommentID(int post_int)
 {
-    return nextCommentID++;
+    nextCommentID[post_int]++;
+    return nextCommentID[post_int];
 }
 
 static Word generateTimestampWord()
@@ -256,6 +257,7 @@ void commandPost()
     if (loginID[0] == '\0')
     {
         printf("Anda harus login terlebih dahulu.\n");
+        while(!EndWord) ADVWORD();
         return;
     }
 
@@ -369,6 +371,7 @@ void commandDeletePost()
     if (loginID[0] == '\0')
     {
         printf("Anda harus login terlebih dahulu.\n");
+        while(!EndWord) ADVWORD();
         return;
     }
 
@@ -427,6 +430,7 @@ void commandComment()
     if (loginID[0] == '\0')
     {
         printf("Anda harus login terlebih dahulu.\n");
+        while(!EndWord) ADVWORD();
         return;
     }
 
@@ -488,7 +492,8 @@ void commandComment()
     StringToWordLocal(content_str, &contentWord);
 
     /* 7. Buat Komentar Baru */
-    int new_id = getNextCommentID();
+    int post_int = getPostIDNumber(post_id);
+    int new_id = getNextCommentID(post_int);
 
     Word authorWord;
     StringToWordLocal(loginID, &authorWord);
@@ -527,6 +532,7 @@ void commandDeleteComment()
     if (loginID[0] == '\0')
     {
         printf("Anda harus login terlebih dahulu.\n");
+        while(!EndWord) ADVWORD();
         return;
     }
 

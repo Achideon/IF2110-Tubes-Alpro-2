@@ -16,7 +16,7 @@ extern VoteList *votes;
 extern boolean EndWord;
 extern Word currentWord;
 extern SocialList socialList; 
-extern int nextCommentID;
+extern int nextCommentID[1000];
 
 int loadData();
 
