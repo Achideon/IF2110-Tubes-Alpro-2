@@ -25,7 +25,9 @@ int loadData()
         return 0;
     }
     printf("Masukkan nama folder penyimpanan: ");
+    printf("\033[38;5;50m");
     STARTWORD();
+    printf("\033[0m");
 
     char file_name[NMax];
     char dir_path[NMax];

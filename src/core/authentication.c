@@ -18,8 +18,10 @@ void registerUser()
         printf("Silahkan logout terlebih dahulu\n");
         return;
     }
-    printf("Masukkan username:\n>> ");
+    printf("Masukkan username:\n");
+    printf(">> \033[38;5;154m");
     STARTWORD();
+    printf("\033[0m");
     if (!EndWord)
     {
         printf("Username tidak boleh ada spasi!\n");
@@ -34,8 +36,10 @@ void registerUser()
         return;
     }
 
-    printf("Masukkan password:\n>> ");
+    printf("Masukkan password:\n");
+    printf(">> \033[38;5;16m");
     STARTWORD();
+    printf("\033[0m");
     if (!EndWord)
     {
         printf("Password tidak boleh ada spasi!\n");
@@ -55,8 +59,10 @@ void login()
         printf("Anda sudah login sebagai %s!\n", getUserByID(loginID).username);
         return;
     }
-    printf("Masukkan username:\n>> ");
+    printf("Masukkan username:\n");
+    printf(">> \033[38;5;154m");
     STARTWORD();
+    printf("\033[0m");
     if (!EndWord)
     {
         printf("Username tidak boleh ada spasi!\n");
@@ -72,8 +78,10 @@ void login()
     }
     else
     {
-        printf("Masukkan password:\n>> ");
+        printf("Masukkan password:\n");
+        printf(">> \033[38;5;16m");
         STARTWORD();
+        printf("\033[0m");
         Word password = currentWord;
         if (!isValidPassword(password, userID))
         {
@@ -116,20 +124,18 @@ void profile(Word username)
         PrintWord(username);
         printf("\n");
         printf("---------------------\n");
-        printf("ID : %s\n", query.userID);
-        printf("Karma: %d\n", query.karma);
+        printf("ID : \033[38;5;105m%s\033[0m\n", query.userID);
+        printf("Karma: \033[38;5;105m%d\033[0m\n", query.karma);
         char printTime[25];
         strftime(printTime, sizeof(printTime), "%Y-%m-%d %H:%M:%S", localtime(&query.created_at));
-        printf("Account Created:: %s\n", printTime);
-        printf("Posts: %d\n", countUserPosts(UserID));
-        printf("Comments: %d\n", countUserCommentsAllComments(UserID));
-        printf("Followers: %d\n", countUserFollowers(UserID));
-        printf("Following: %d\n", countUserFollowing(UserID));
+        printf("Account Created:: \033[38;5;105m%s\033[0m\n", printTime);
+        printf("Posts: \033[38;5;105m%d\033[0m\n", countUserPosts(UserID));
+        printf("Comments: \033[38;5;105m%d\033[0m\n", countUserCommentsAllComments(UserID));
+        printf("Followers: \033[38;5;105m%d\033[0m\n", countUserFollowers(UserID));
+        printf("Following: \033[38;5;105m%d\033[0m\n", countUserFollowing(UserID));
 
         Social *userSocial = searchSocialByUserID(socialList, loginID);
-        if (userSocial == NULL)
-            printf("\nAnda belum mengikuti pengguna ini.\n");
-        else
+        if (userSocial != NULL)
             printf("\nAnda mengikuti pengguna ini.\n");
 
         printRecentPosts(UserID);

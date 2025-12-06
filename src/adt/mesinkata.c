@@ -48,7 +48,7 @@ void ADVWORD()
 }
 
 void CopyWord()
-{
+{   
     if (currentChar == '"' || currentChar == '\n') {
         ADV();
     }
@@ -67,6 +67,7 @@ void CopyWord()
     if (currentChar == MARK) {
         EndWord = true;
     }
+    printf("\033[0m");
 }
 
 void STARTWORDFILE(char *filename)
