@@ -71,10 +71,21 @@ void WordToString(Word W, char *s);
    Pastikan buffer s punya ukuran minimal W.Length + 1.
 */
 
+// Mencetak Word ke layar
 void PrintWord(Word w);
+
+// Memulai pembacaan kata dari file
 void STARTWORDFILE(char *filename);
+
+// Mengabaikan satu atau beberapa delimiter dalam file
 void IgnoreDelimiters();
+
+// Mengakuisisi kata dari file, menyimpan dalam currentWord
 void IgnoreDelimitersFile();
+
+// Melanjutkan pembacaan kata dari file
 void CopyWordFile();
+
+// Melanjutkan pembacaan kata dari file
 void ADVWORDFILE();
 #endif
