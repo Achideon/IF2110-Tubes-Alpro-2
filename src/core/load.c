@@ -41,6 +41,14 @@ int loadData(){
         return 0; 
     }
 
+    if (users != NULL || posts != NULL || subgroddits != NULL || votes != NULL || socialList != NULL) {
+        users = NULL;
+        posts = NULL;
+        subgroddits = NULL;
+        votes = NULL;
+        socialList = NULL;
+    }
+    
     sprintf(user_path, "./%s/user.csv", dir_path);
     sprintf(post_path, "./%s/post.csv", dir_path);
     sprintf(sub_path, "./%s/subgroddit.csv", dir_path);
