@@ -6,7 +6,8 @@
 #include "../adt/user.h"
 #include "../adt/mesinkata.h"
 #include "../utils/string.h"
-#include "post.h"
+#include "fitur_post.h"
+#include "../adt/postlist.h"
 #include "../adt/social.h"
 
 void registerUser()
@@ -115,7 +116,7 @@ void profile(Word username)
         strftime(printTime, sizeof(printTime), "%Y-%m-%d %H:%M:%S", localtime(&query.created_at));
         printf("Account Created:: %s\n", printTime);
         printf("Posts: %d\n", countUserPosts(UserID));
-        printf("Comments: \n");
+        printf("Comments: %d\n", countUserCommentsAllComments(UserID));
         printf("Followers: %d\n", countUserFollowers(UserID));
         printf("Following: %d\n", countUserFollowing(UserID));
     }
@@ -125,4 +126,36 @@ void profile(Word username)
         PrintWord(username);
         printf(". Harap periksa masukan Anda!\n");
     }
+}
+
+int countUserComments(char *user_id, CommentTree root)
+{
+    if (root == NULL)
+        return 0;
+
+    int count = 0;
+
+    char author_str[10];
+    WordToString(root->author, author_str);
+
+    if (isStringSame(author_str, user_id))
+    {
+        count++;
+    }
+
+    return count + countUserComments(user_id, root->firstChild) + countUserComments(user_id, root->nextSibling);
+}
+
+int countUserCommentsAllComments(char *user_id)
+{
+    int total = 0;
+    PostAddress curr = posts;
+
+    while (curr != NULL)
+    {
+        total += countUserComments(user_id, curr->info.comments);
+        curr = curr->next;
+    }
+
+    return total;
 }

@@ -6,6 +6,7 @@
 #include <math.h>
 
 #include "../adt/user.h"
+#include "../adt/comment.h"
 
 extern char loginID[8];
 extern ListUser *users;
@@ -19,5 +20,9 @@ void login();
 void logout();
 
 void profile(Word username);
+
+int countUserComments(char *user_id, CommentTree root);
+
+int countUserCommentsAllComments(char *user_id);
 
 #endif

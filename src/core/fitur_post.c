@@ -2,7 +2,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
-#include "post.h"
+#include "fitur_post.h"
 #include "../adt/user.h"
 
 /* =========================================================================

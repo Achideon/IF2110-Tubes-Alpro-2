@@ -1,5 +1,5 @@
-#ifndef POST_CORE_H
-#define POST_CORE_H
+#ifndef FITUR_POST_CORE_H
+#define FITUR_POST_CORE_H
 
 /* Include ADT */
 #include "../adt/boolean.h"

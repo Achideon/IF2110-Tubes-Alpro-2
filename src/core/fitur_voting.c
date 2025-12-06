@@ -1,5 +1,5 @@
 #include "fitur_voting.h"
-#include "../core/post.h"
+#include "../core/fitur_post.h"
 
 VoteNode *validatePostVote(
     Post **out_post,

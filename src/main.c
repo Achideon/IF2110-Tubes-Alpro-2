@@ -9,7 +9,7 @@
 #include "core/authentication.h"
 #include "core/load.h"
 #include "adt/post.h"
-#include "core/post.h"
+#include "core/fitur_post.h"
 #include "core/subgroddit.h"
 #include "core/subgrodditManager.h"
 #include "core/fitur_voting.h"
