@@ -163,7 +163,7 @@ void undoVotePost()
 
     VoteType vote_type = existing_vote->vote_type;
 
-    deleteVoteByParameters(votes, loginID, POST, post_id);
+    deleteVote(votes, loginID, POST, post_id);
 
     if (vote_type == UPVOTE)
     {
@@ -366,7 +366,7 @@ void undoVoteComment(Word target_post_id, Word target_comment_id)
 
     VoteType vote_type = existing_vote->vote_type;
 
-    deleteVoteByParameters(votes, loginID, COMMENT, comment_id);
+    deleteVote(votes, loginID, COMMENT, comment_id);
 
     if (vote_type == UPVOTE)
     {

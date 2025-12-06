@@ -71,9 +71,9 @@ VoteNode *findVote(VoteList l,
 void updateVoteType(VoteNode *v, VoteType newVote);
 
 /* Delete berdasarkan parameter voting */
-void deleteVoteByParameters(VoteList *l,
-                            char *user_id,
-                            TargetType ttype,
-                            char *target_id);
+void deleteVote(VoteList *l,
+                char *user_id,
+                TargetType ttype,
+                char *target_id);
 
 #endif

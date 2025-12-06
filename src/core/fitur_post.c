@@ -167,6 +167,64 @@ int countUserPosts(char *user_id)
     return count;
 }
 
+void printRecentPosts(char *user_id)
+{
+    PostAddress curr = posts;
+
+    int total_post = countUserPosts(user_id);
+    const int max_show = 3;
+
+    if (total_post == 0)
+    {
+        printf("Pengguna ini belum memiliki post.\n");
+        return;
+    }
+
+    Post *arr[total_post];
+    int idx = 0;
+
+    for (PostAddress p = posts; p != NULL; p = p->next)
+    {
+        if (isStringSame(p->info.author_id, user_id))
+        {
+            arr[idx++] = &p->info;
+        }
+    }
+
+    for (int i = 0; i < idx - 1; i++)
+    {
+        for (int j = i + 1; j < idx; j++)
+        {
+            if (arr[i]->created_at < arr[j]->created_at)
+            {
+                Post *tmp = arr[i];
+                arr[i] = arr[j];
+                arr[j] = tmp;
+            }
+        }
+    }
+
+    printf("\nPost Terbaru:\n");
+
+    int limit = (idx < max_show ? idx : max_show);
+
+    for (int i = 0; i < limit; i++)
+    {
+        char timebuf[25];
+        strftime(timebuf, sizeof(timebuf), "%Y-%m-%d %H:%M:%S",
+                 localtime(&arr[i]->created_at));
+
+        printf("%d. [%s] %s (%d↑)\n",
+               i + 1,
+               arr[i]->sub_id,
+               arr[i]->title,
+               arr[i]->upvotes);
+        printf("posted: %s\n", timebuf);
+    }
+
+    printf("\n---------------------\n");
+}
+
 void generatePostId(PostAddress L, char *output)
 {
     int max_index = 0;

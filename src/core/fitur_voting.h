@@ -14,36 +14,28 @@ extern VoteList *votes;
 extern boolean EndWord;
 extern Word currentWord;
 
-/* ----------------------------------------------------------
-   VOTING POST
-   ---------------------------------------------------------- */
+// Memvalidasi post_id dan mengembalikan vote user pada post tersebut (jika ada).
+VoteNode *validatePostVote(Post **out_post, char *post_id);
 
+// Memvalidasi post_id & comment_id dan mengembalikan vote user pada komentar tersebut (jika ada).
+VoteNode *validateCommentVote(Post **out_post, AddressComment *out_comment, char *post_id, char *comment_id);
+
+// Memberikan atau mengubah vote user pada sebuah post menjadi upvote.
 void upvotePost();
-/* I.S.: user_id dan post_id valid.
-   F.S.: vote ditambahkan atau diubah menjadi upvote dan counter diperbarui. */
 
+// Memberikan atau mengubah vote user pada sebuah post menjadi downvote.
 void downvotePost();
-/* I.S.: user_id dan post_id valid.
-   F.S.: vote ditambahkan atau diubah menjadi downvote dan counter diperbarui. */
 
+// Menghapus vote user pada post jika sebelumnya pernah memberi vote.
 void undoVotePost();
-/* I.S.: user_id dan post_id valid.
-   F.S.: vote dihapus jika ada dan counter dikembalikan. */
 
-/* ----------------------------------------------------------
-   VOTING COMMENT
-   ---------------------------------------------------------- */
-
+// Memberikan atau mengubah vote user pada sebuah komentar menjadi upvote.
 void upvoteComment();
-/* I.S.: user_id, post_id, comment_id valid.
-   F.S.: vote ditambahkan atau diubah menjadi upvote dan counter diperbarui. */
 
+// Memberikan atau mengubah vote user pada sebuah komentar menjadi downvote.
 void downvoteComment();
-/* I.S.: user_id, post_id, comment_id valid.
-   F.S.: vote ditambahkan atau diubah menjadi downvote dan counter diperbarui. */
 
+// Menghapus vote user pada komentar jika sebelumnya pernah memberi vote.
 void undoVoteComment();
-/* I.S.: user_id, post_id, comment_id valid.
-   F.S.: vote dihapus jika ada dan counter dikembalikan. */
 
 #endif

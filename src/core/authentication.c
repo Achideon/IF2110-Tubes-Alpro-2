@@ -101,15 +101,21 @@ void logout()
 // masih WIP
 void profile(Word username)
 {
+    if (loginID[0] == '\0')
+    {
+        printf("Anda belum login! Silakan login untuk mengakses fitur ini.\n");
+        return;
+    }
+
     char UserID[8];
 
     if (isValidUsername(username, UserID))
     {
         User query = getUserByID(UserID);
-        printf("USER PROFILE : ");
+        printf("\nUSER PROFILE : ");
         PrintWord(username);
         printf("\n");
-        printf("===================================");
+        printf("---------------------\n");
         printf("ID : %s\n", query.userID);
         printf("Karma: %d\n", query.karma);
         char printTime[25];
@@ -119,6 +125,14 @@ void profile(Word username)
         printf("Comments: %d\n", countUserCommentsAllComments(UserID));
         printf("Followers: %d\n", countUserFollowers(UserID));
         printf("Following: %d\n", countUserFollowing(UserID));
+
+        Social *userSocial = searchSocialByUserID(socialList, loginID);
+        if (userSocial == NULL)
+            printf("\nAnda belum mengikuti pengguna ini.\n");
+        else
+            printf("\nAnda mengikuti pengguna ini.\n");
+
+        printRecentPosts(UserID);
     }
     else
     {

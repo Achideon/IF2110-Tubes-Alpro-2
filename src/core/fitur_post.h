@@ -27,6 +27,7 @@ extern char currentChar;
 static int nextCommentID = 1;
 
 int countUserPosts(char *user_id);
+void printRecentPosts(char *user_id);
 
 void commandPost();
 void commandViewPost();
