@@ -18,7 +18,7 @@ void registerUser()
         printf("Silahkan logout terlebih dahulu\n");
         return;
     }
-    printf("Masukkan username: ");
+    printf("Masukkan username:\n>> ");
     STARTWORD();
     if (!EndWord)
     {
@@ -34,7 +34,7 @@ void registerUser()
         return;
     }
 
-    printf("Masukkan password: ");
+    printf("Masukkan password:\n>> ");
     STARTWORD();
     if (!EndWord)
     {
@@ -55,7 +55,7 @@ void login()
         printf("Anda sudah login sebagai %s!\n", getUserByID(loginID).username);
         return;
     }
-    printf("Masukkan username: ");
+    printf("Masukkan username:\n>> ");
     STARTWORD();
     if (!EndWord)
     {
@@ -72,7 +72,7 @@ void login()
     }
     else
     {
-        printf("Masukkan password: ");
+        printf("Masukkan password:\n>> ");
         STARTWORD();
         Word password = currentWord;
         if (!isValidPassword(password, userID))

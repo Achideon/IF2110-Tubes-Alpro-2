@@ -12,4 +12,5 @@ extern PostAddress posts;
 extern SubGrodditList *subgroddits;
 extern VoteList *votes;
 extern SocialList socialList;
+extern int nextCommentID;
 #endif

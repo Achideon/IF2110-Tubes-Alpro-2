@@ -24,7 +24,7 @@ extern boolean EndWord;
 extern char currentChar;
 
 /* COMMENT GLOBALS & HELPERS */
-static int nextCommentID = 1;
+extern int nextCommentID;
 
 int countUserPosts(char *user_id);
 void printRecentPosts(char *user_id);

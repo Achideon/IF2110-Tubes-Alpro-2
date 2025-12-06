@@ -20,6 +20,7 @@ PostNode *posts = NULL;
 SubGrodditList *subgroddits = NULL;
 VoteList *votes = NULL;
 SocialList socialList = NULL;
+int nextCommentID = 1;
 
 char loginID[8] = {'\0'};
 

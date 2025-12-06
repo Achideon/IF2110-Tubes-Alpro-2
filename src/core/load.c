@@ -514,6 +514,7 @@ void loadComment(char* full_path){
                 printf("Peringatan: Gagal membuat komentar ID %d.\n", comment_id);
                 continue;
             }
+            nextCommentID++;
             newComment->upvotes = upvotes;
             newComment->downvotes = downvotes;
             InsertComment(&postAddr->info.comments,parent_id, newComment);

@@ -316,6 +316,11 @@ void commandPost()
 
 void commandViewPost()
 {
+    if(EndWord){
+        printf("Harap masukkan ID Post. Format: VIEW_POST <POST_ID>\n");
+        return;
+    }
+    
     ADVWORD();
     char post_id[20];
     copyString(post_id, currentWordToString());
@@ -323,12 +328,6 @@ void commandViewPost()
     if (len > 0 && post_id[len - 1] == ';')
     {
         post_id[len - 1] = '\0';
-    }
-
-    if (post_id[0] == '\0')
-    {
-        printf("Harap masukkan Post ID.\n");
-        return;
     }
 
     if (!isPostExist(posts, post_id))
@@ -436,9 +435,8 @@ void commandComment()
     char post_id[20];
     WordToString(currentWord, post_id);
 
-    if (post_id[0] == '\0')
-    {
-        printf("Gagal: Harap masukkan ID Post. Format: COMMENT <POST_ID> <PARENT_ID>\n");
+    if(EndWord){
+        printf("Harap masukkan ID Post dan ID Komentar. Format: COMMENT <POST_ID> <COMMENT_ID>\n");
         return;
     }
 
@@ -451,17 +449,16 @@ void commandComment()
     }
     Post *currentPost = &PL_INFO(postNode);
 
+    if(EndWord){
+        printf("Harap masukkan ID Post dan ID Komentar. Format: COMMENT <POST_ID> <COMMENT_ID>\n");
+        return;
+    }
+
     /* 4. Baca Parent ID (Ambil dari token kedua) */
     ADVWORD(); // Membaca token Parent ID
     char parent_str[10];
     WordToString(currentWord, parent_str);
     int parent_id = atoi(parent_str);
-
-    if (parent_str[0] == '\0')
-    {
-        printf("Gagal: Harap masukkan ID Komentar Parent. Format: COMMENT <POST_ID> <PARENT_ID>\n");
-        return;
-    }
 
     /* 5. Validasi Parent ID */
     if (parent_id != ROOT_ID)
