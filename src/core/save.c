@@ -171,8 +171,8 @@ void saveCommentRecursive(FILE *f, CommentTree root, char *postID, int parentID)
 }
 
 void saveComment(char* dir_path) {
-    char full_path[1024];
-    sprintf(full_path, "%s/comment.csv", dir_path);
+    char full_path[NMax * 2];
+    snprintf(full_path, sizeof(full_path), "./data/%s/comment.csv", dir_path);
 
     FILE *f = fopen(full_path, "w");
     if (f == NULL) {
