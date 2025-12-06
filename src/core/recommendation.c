@@ -124,7 +124,7 @@ RecNode* friendRecommendation(char *user_id){
             if (neighborDepth >= 2 && neighborDepth <= depthLimit &&
                 !isStringSame(neighbor->user_id, user_id) &&
                 !isFollowing(userSocial, neighbor->user_id) &&
-                !isUserInRecList(recommendations, neighbor->user_id)){
+                !isUserInRecList(recommendations, neighbor->user_id) && isFriend(current_id, neighbor->user_id)){
 
                 insertRecNodeSorted(&recommendations, neighbor->user_id, countMutualConnections(user_id, neighbor->user_id));
             }
