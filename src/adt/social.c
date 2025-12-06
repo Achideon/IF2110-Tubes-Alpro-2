@@ -69,10 +69,42 @@ Social *searchSocialByUserID(SocialAddress list, char *user_id)
 }
 
 // Menghitung jumlah followers berdasarkan user_id
-int countUserFollowers(char *user_id);
+int countUserFollowers(char *user_id)
+{
+    Social *s = searchSocialByUserID(socialList, user_id);
+    if (s == NULL)
+        return 0;
+
+    int count = 0;
+    FollowAddress temp = s->followers;
+
+    while (temp != NULL)
+    {
+        count++;
+        temp = temp->next;
+    }
+
+    return count;
+}
 
 // Menghitung jumlah following berdasarkan user_id
-int countUserFollowing(char *user_id);
+int countUserFollowing(char *user_id)
+{
+    Social *s = searchSocialByUserID(socialList, user_id);
+    if (s == NULL)
+        return 0;
+
+    int count = 0;
+    FollowAddress temp = s->following;
+
+    while (temp != NULL)
+    {
+        count++;
+        temp = temp->next;
+    }
+
+    return count;
+}
 
 // Menambahkan follower ke user sosial ke bagian belakang daftar followers
 boolean addFollower(Social *s, char *follower_id)

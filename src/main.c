@@ -80,6 +80,11 @@ int main()
         {
             logout(*users);
         }
+        else if (IsSameWord(command, "PROFILE\0"))
+        {
+            ADVWORD();
+            profile(currentWord);
+        }
         else if (IsSameWord(command, "FOLLOW\0"))
         {
             ADVWORD();

@@ -7,6 +7,7 @@
 #include "../adt/mesinkata.h"
 #include "../utils/string.h"
 #include "post.h"
+#include "../adt/social.h"
 
 void registerUser()
 {
@@ -100,6 +101,12 @@ void logout()
 void profile(Word username)
 {
     char UserID[8];
+    WordToString(currentWord, UserID);
+    /*
+    int len = stringLength(UserID);
+    if (len > 0 && UserID[len - 1] == ';')
+        UserID[len - 1] = '\0';
+    */
     if (isValidUsername(username, UserID))
     {
         User query = getUserByID(UserID);
@@ -114,8 +121,8 @@ void profile(Word username)
         printf("Account Created:: %s\n", printTime);
         printf("Posts: %d\n", countUserPosts(UserID));
         printf("Comments: \n");
-        printf("Followers: \n");
-        printf("Following: \n");
+        printf("Followers: %d\n", countUserFollowers(UserID));
+        printf("Following: %d\n", countUserFollowing(UserID));
     }
     else
     {
