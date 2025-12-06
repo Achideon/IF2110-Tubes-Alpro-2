@@ -45,62 +45,6 @@ int loadData(){
         return 0; 
     }
 
-    if (users != NULL || posts != NULL || subgroddits != NULL || votes != NULL || socialList != NULL) {
-        ListUser *tempUser = users;
-        while (tempUser != NULL) {
-            ListUser *nextUser = UL_NEXT(tempUser);
-            free(tempUser);
-            tempUser = nextUser;
-        }
-        users = NULL;
-
-        PostAddress tempPost = posts;
-        while (tempPost != NULL) {
-            PostAddress nextPost = PL_NEXT(tempPost);
-            DeallocateNode(tempPost->info.comments);
-            free(tempPost);
-            tempPost = nextPost;
-        }
-        posts = NULL;
-
-        SubGrodditList *tempSubgroddit = subgroddits;
-        while (tempSubgroddit != NULL) {
-            SubGrodditAddress nextSubgroddit = SL_NEXT(tempSubgroddit->head);
-            while (nextSubgroddit != NULL) {
-                SubGrodditAddress toFree = nextSubgroddit->next;
-                free(nextSubgroddit);
-                nextSubgroddit = toFree;
-            }
-            free(tempSubgroddit);
-            tempSubgroddit = NULL; 
-        }
-        subgroddits = NULL;
-
-        VoteList *tempVotes = votes;
-        while (tempVotes != NULL) {
-            AddressVote nextVote = tempVotes->head;
-            while (nextVote != NULL)
-            {
-                AddressVote toFree = nextVote->next;
-                free(nextVote->info);
-                free(nextVote);
-                nextVote = toFree;
-            }
-            
-            free(tempVotes);    
-            tempVotes = NULL; 
-        }
-        votes = NULL;
-
-        SocialList tempSocial = socialList;
-        while (tempSocial != NULL) {
-            SocialList nextSocial = tempSocial->next;
-            free(tempSocial);
-            tempSocial = nextSocial;
-        }
-        socialList = NULL;
-    }
-
     sprintf(user_path, "./%s/user.csv", dir_path);
     sprintf(post_path, "./%s/post.csv", dir_path);
     sprintf(sub_path, "./%s/subgroddit.csv", dir_path);
@@ -108,12 +52,42 @@ int loadData(){
     sprintf(social_path, "./%s/social.csv", dir_path);
     sprintf(comment_path, "./%s/comment.csv", dir_path);
     
-    loadUser(user_path);
-    loadPost(post_path);
-    loadSubgroddit(sub_path);
-    loadVoting(vote_path);
-    loadSocial(social_path);
-    loadComment(comment_path); 
+    if (users == NULL) {
+        loadUser(user_path);
+    }else{
+        printf("Data user sudah dimuat. Lewati proses pemuatan user.\n");
+    }
+    if (posts == NULL) {
+        loadPost(post_path);
+    }else{
+        printf("Data post sudah dimuat. Lewati proses pemuatan post.\n");
+    }
+
+    if (subgroddits == NULL || subgroddits->head == NULL) {
+        loadSubgroddit(sub_path);
+    }else{
+        printf("Data subgroddit sudah dimuat. Lewati proses pemuatan subgroddit.\n");
+    }
+
+    if (votes == NULL) {
+        loadVoting(vote_path);
+    }else{
+        printf("Data voting sudah dimuat. Lewati proses pemuatan voting.\n");
+    }
+    
+    if (socialList == NULL)
+    {
+        loadSocial(social_path);
+    }else{
+        printf("Data social sudah dimuat. Lewati proses pemuatan social.\n");
+    }
+    
+    if (posts == NULL) {
+        loadComment(comment_path);
+    }else{
+        printf("Data comment sudah dimuat. Lewati proses pemuatan comment.\n");
+    }
+    
     printf("Proses loading berhasil!\n");
     return 1;
 }
