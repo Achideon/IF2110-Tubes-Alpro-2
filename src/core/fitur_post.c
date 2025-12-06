@@ -215,7 +215,7 @@ void printRecentPosts(char *user_id)
         strftime(timebuf, sizeof(timebuf), "%Y-%m-%d %H:%M:%S",
                  localtime(&arr[i]->created_at));
 
-        printf("%d. [%s] %s (%d↑)\n",
+        printf("%d. \033[38;5;196m[%s]\033[0m \033[38;5;50m%s\033[0m (\033[38;5;83m%d↑\033[0m)\n",
                i + 1,
                arr[i]->sub_id,
                arr[i]->title,
