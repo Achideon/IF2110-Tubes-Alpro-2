@@ -288,7 +288,7 @@ void upvoteComment()
     }
 }
 
-void downvoteComment(Word target_post_id, Word target_comment_id)
+void downvoteComment()
 {
     char post_id[20];
     WordToString(currentWord, post_id);
@@ -342,7 +342,7 @@ void downvoteComment(Word target_post_id, Word target_comment_id)
     }
 }
 
-void undoVoteComment(Word target_post_id, Word target_comment_id)
+void undoVoteComment()
 {
     char post_id[20];
     WordToString(currentWord, post_id);
