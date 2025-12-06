@@ -10,7 +10,8 @@
 
 /* Definisi Struktur Komentar */
 typedef struct tCommentNode *AddressComment;
-typedef struct tCommentNode {
+typedef struct tCommentNode
+{
     int id;                     // ID Komentar (Integer)
     Word author;                // Penulis Komentar
     Word content;               // Isi Komentar
@@ -23,7 +24,6 @@ typedef struct tCommentNode {
 
 /* CommentTree menunjuk ke simpul pertama dalam list komentar (Root Level) */
 typedef AddressComment CommentTree;
-
 
 /* Mengalokasikan memori untuk simpul komentar baru */
 /* Mengembalikan NULL jika alokasi gagal */
@@ -45,8 +45,10 @@ AddressComment SearchComment(CommentTree root, int id);
 void DeleteComment(CommentTree *root, int id);
 
 /* --- Utilitas Voting --- */
-void UpvoteComment(AddressComment C);
-void DownvoteComment(AddressComment C);
+void addUpvoteComment(AddressComment C);
+void removeUpvoteComment(AddressComment C);
+void addDownvoteComment(AddressComment C);
+void removeDownvoteComment(AddressComment C);
 int GetCommentKarma(AddressComment C);
 
 /* --- Traversal & Display --- */

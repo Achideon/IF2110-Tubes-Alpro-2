@@ -4,9 +4,9 @@
 
 #include "../utils/string.h"
 
-VoteNode *newVote(const char *user_id,
+VoteNode *newVote(char *user_id,
                   TargetType type,
-                  const char *target_id,
+                  char *target_id,
                   VoteType vote)
 {
     VoteNode *v = (VoteNode *)malloc(sizeof(VoteNode));
@@ -170,18 +170,18 @@ int voteListLength(VoteList l)
 }
 
 VoteNode *findVote(VoteList l,
-                   const char *user_id,
+                   char *user_id,
                    TargetType ttype,
-                   const char *target_id)
+                   char *target_id)
 {
     AddressVote p = l.head;
 
     while (p != NULL)
     {
         VoteNode *v = p->info;
-        if (isStringSame(v->user_id, user_id) == 0 &&
+        if (isStringSame(v->user_id, user_id) == 1 &&
             v->target_type == ttype &&
-            isStringSame(v->target_id, target_id) == 0)
+            isStringSame(v->target_id, target_id) == 1)
         {
             return v;
         }
@@ -195,10 +195,10 @@ void updateVoteType(VoteNode *v, VoteType newVote)
     v->vote_type = newVote;
 }
 
-void deleteVoteByParameters(VoteList *l,
-                            const char *user_id,
-                            TargetType ttype,
-                            const char *target_id)
+void deleteVote(VoteList *l,
+                char *user_id,
+                TargetType ttype,
+                char *target_id)
 {
     AddressVote p = l->head;
     AddressVote prev = NULL;
@@ -207,9 +207,9 @@ void deleteVoteByParameters(VoteList *l,
     while (p != NULL)
     {
         VoteNode *v = p->info;
-        if (isStringSame(v->user_id, user_id) == 0 &&
+        if (isStringSame(v->user_id, user_id) == 1 &&
             v->target_type == ttype &&
-            isStringSame(v->target_id, target_id) == 0)
+            isStringSame(v->target_id, target_id) == 1)
         {
             VoteNode *removed;
             deleteAtVote(l, index, &removed);

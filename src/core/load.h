@@ -4,6 +4,7 @@
 #include "../adt/postlist.h"
 #include "../adt/user.h"
 #include "../adt/subgrodditList.h"
+#include "../adt/subgrodditlist.h"
 #include "../adt/voting.h"
 #include "../utils/string.h"
 #include "../adt/social.h"
@@ -32,4 +33,8 @@ void loadVoting(char*  full_path);
 
 // Load Social dari file CSV
 void loadSocial(char* full_path);
+
+// Load Comment dari file CSV
+void loadComment(char* full_path);
+
 #endif

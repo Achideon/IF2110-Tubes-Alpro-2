@@ -6,21 +6,28 @@
 #include "../adt/user.h"
 #include "../adt/mesinkata.h"
 #include "../utils/string.h"
+#include "fitur_post.h"
+#include "../adt/postlist.h"
+#include "../adt/social.h"
 
-void registerUser(){
-    if(isUserLoggedIn()){
+void registerUser()
+{
+    if (isUserLoggedIn())
+    {
         printf("Anda sudah login! Tidak dapat melakukan registrasi\n");
         printf("Silahkan logout terlebih dahulu\n");
         return;
     }
     printf("Masukkan username: ");
     STARTWORD();
-    if(!EndWord){
+    if (!EndWord)
+    {
         printf("Username tidak boleh ada spasi!\n");
         return;
     }
     Word username = currentWord;
-    if(!isUniqueUser(username)){
+    if (!isUniqueUser(username))
+    {
         printf("Maaf, username ");
         PrintWord(username);
         printf(" sudah terdaftar :(\nSilahkan pilih username lain.\n");
@@ -29,7 +36,8 @@ void registerUser(){
 
     printf("Masukkan password: ");
     STARTWORD();
-    if(!EndWord){
+    if (!EndWord)
+    {
         printf("Password tidak boleh ada spasi!\n");
         return;
     }
@@ -40,38 +48,49 @@ void registerUser(){
     addNewUser(username, password);
 }
 
-void login(){
-    if(isUserLoggedIn()){
+void login()
+{
+    if (isUserLoggedIn())
+    {
         printf("Anda sudah login sebagai %s!\n", getUserByID(loginID).username);
         return;
     }
     printf("Masukkan username: ");
     STARTWORD();
-    if(!EndWord){
+    if (!EndWord)
+    {
         printf("Username tidak boleh ada spasi!\n");
         return;
     }
     Word username = currentWord;
     char userID[8];
-    if(!isValidUsername(username, userID)){
+    if (!isValidUsername(username, userID))
+    {
         printf("Username ");
         PrintWord(username);
         printf(" tidak terdaftar!\nSilahkan login kembali\n");
-    } else {
+    }
+    else
+    {
         printf("Masukkan password: ");
         STARTWORD();
         Word password = currentWord;
-        if(!isValidPassword(password, userID)){
+        if (!isValidPassword(password, userID))
+        {
             printf("Password salah! Silahkan coba lagi!\n");
-        } else {
+        }
+        else
+        {
             printf("Selamat datang di Groddit!\n");
             copyString(loginID, userID);
         }
     }
 }
 
-void logout(){
-    if(!isUserLoggedIn()){
+void logout()
+{
+    if (!isUserLoggedIn())
+    {
         printf("Anda belum login!\n");
         return;
     }
@@ -80,22 +99,77 @@ void logout(){
 }
 
 // masih WIP
-void profile(Word username){
+void profile(Word username)
+{
+    if (loginID[0] == '\0')
+    {
+        printf("Anda belum login! Silakan login untuk mengakses fitur ini.\n");
+        return;
+    }
+
     char UserID[8];
-    if(isValidUsername(username, UserID)){
+
+    if (isValidUsername(username, UserID))
+    {
         User query = getUserByID(UserID);
-        printf("USER PROFILE : ");
+        printf("\nUSER PROFILE : ");
         PrintWord(username);
         printf("\n");
-        printf("===================================");
+        printf("---------------------\n");
         printf("ID : %s\n", query.userID);
         printf("Karma: %d\n", query.karma);
         char printTime[25];
         strftime(printTime, sizeof(printTime), "%Y-%m-%d %H:%M:%S", localtime(&query.created_at));
-        printf("Current date and time: %s\n", printTime);
-    } else {
-        printf("No user with username ");
-        PrintWord(username);
-        printf("! Please try another user\n");
+        printf("Account Created:: %s\n", printTime);
+        printf("Posts: %d\n", countUserPosts(UserID));
+        printf("Comments: %d\n", countUserCommentsAllComments(UserID));
+        printf("Followers: %d\n", countUserFollowers(UserID));
+        printf("Following: %d\n", countUserFollowing(UserID));
+
+        Social *userSocial = searchSocialByUserID(socialList, loginID);
+        if (userSocial == NULL)
+            printf("\nAnda belum mengikuti pengguna ini.\n");
+        else
+            printf("\nAnda mengikuti pengguna ini.\n");
+
+        printRecentPosts(UserID);
     }
+    else
+    {
+        printf("Tidak ada pengguna dengan username ");
+        PrintWord(username);
+        printf(". Harap periksa masukan Anda!\n");
+    }
+}
+
+int countUserComments(char *user_id, CommentTree root)
+{
+    if (root == NULL)
+        return 0;
+
+    int count = 0;
+
+    char author_str[10];
+    WordToString(root->author, author_str);
+
+    if (isStringSame(author_str, user_id))
+    {
+        count++;
+    }
+
+    return count + countUserComments(user_id, root->firstChild) + countUserComments(user_id, root->nextSibling);
+}
+
+int countUserCommentsAllComments(char *user_id)
+{
+    int total = 0;
+    PostAddress curr = posts;
+
+    while (curr != NULL)
+    {
+        total += countUserComments(user_id, curr->info.comments);
+        curr = curr->next;
+    }
+
+    return total;
 }

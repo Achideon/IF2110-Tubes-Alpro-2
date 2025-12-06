@@ -1,16 +1,21 @@
 #include "social.h"
+#include "main.h"
 
 // Membuat list sosial kosong
-void createSocialList(SocialList *list){
-    if (list != NULL) {
+void createSocialList(SocialList *list)
+{
+    if (list != NULL)
+    {
         *list = NULL;
     }
 }
 
 // Membuat node sosial baru
-SocialAddress newSocialNode(char *user_id){
-    SocialAddress newNode = (SocialAddress) malloc(sizeof(SocialNode));
-    if (newNode != NULL){
+SocialAddress newSocialNode(char *user_id)
+{
+    SocialAddress newNode = (SocialAddress)malloc(sizeof(SocialNode));
+    if (newNode != NULL)
+    {
         copyString(newNode->info.user_id, user_id);
         newNode->info.followers = NULL;
         newNode->info.following = NULL;
@@ -20,31 +25,42 @@ SocialAddress newSocialNode(char *user_id){
 }
 
 // Mengecek apakah list sosial kosong
-boolean isSocialListEmpty(SocialAddress list){
+boolean isSocialListEmpty(SocialAddress list)
+{
     return (list == NULL);
 }
 
 // Menambahkan user sosial baru ke dalam list sosial
-void insertLastSocialUser(SocialList *list, char *user_id){
-    if (list == NULL) return;
+void insertLastSocialUser(SocialList *list, char *user_id)
+{
+    if (list == NULL)
+        return;
 
     SocialAddress newNode = newSocialNode(user_id);
-    if (newNode == NULL) return;
+    if (newNode == NULL)
+        return;
 
-    if (isSocialListEmpty(*list)){
+    if (isSocialListEmpty(*list))
+    {
         *list = newNode;
-    }else{
+    }
+    else
+    {
         SocialAddress temp = *list;
-        while (temp->next != NULL) temp = temp->next;
+        while (temp->next != NULL)
+            temp = temp->next;
         temp->next = newNode;
     }
 }
 
 // Mencari user sosial berdasarkan user_id
-Social* searchSocialByUserID(SocialAddress list, char *user_id){
+Social *searchSocialByUserID(SocialAddress list, char *user_id)
+{
     SocialAddress temp = list;
-    while (temp != NULL){
-        if (isStringSame(temp->info.user_id, user_id)){
+    while (temp != NULL)
+    {
+        if (isStringSame(temp->info.user_id, user_id))
+        {
             return &(temp->info);
         }
         temp = temp->next;
@@ -52,17 +68,61 @@ Social* searchSocialByUserID(SocialAddress list, char *user_id){
     return NULL;
 }
 
+// Menghitung jumlah followers berdasarkan user_id
+int countUserFollowers(char *user_id)
+{
+    Social *s = searchSocialByUserID(socialList, user_id);
+    if (s == NULL)
+        return 0;
+
+    int count = 0;
+    FollowAddress temp = s->followers;
+
+    while (temp != NULL)
+    {
+        count++;
+        temp = temp->next;
+    }
+
+    return count;
+}
+
+// Menghitung jumlah following berdasarkan user_id
+int countUserFollowing(char *user_id)
+{
+    Social *s = searchSocialByUserID(socialList, user_id);
+    if (s == NULL)
+        return 0;
+
+    int count = 0;
+    FollowAddress temp = s->following;
+
+    while (temp != NULL)
+    {
+        count++;
+        temp = temp->next;
+    }
+
+    return count;
+}
+
 // Menambahkan follower ke user sosial ke bagian belakang daftar followers
-boolean addFollower(Social *s, char *follower_id){
-    FollowAddress newFollower = (FollowAddress) malloc (sizeof(FollowNode));
-    if (newFollower != NULL){
+boolean addFollower(Social *s, char *follower_id)
+{
+    FollowAddress newFollower = (FollowAddress)malloc(sizeof(FollowNode));
+    if (newFollower != NULL)
+    {
         copyString(newFollower->user_id, follower_id);
         newFollower->next = NULL;
-        if (s->followers == NULL){
+        if (s->followers == NULL)
+        {
             s->followers = newFollower;
-        }else{
+        }
+        else
+        {
             FollowAddress temp = s->followers;
-            while (temp->next != NULL) temp = temp->next;
+            while (temp->next != NULL)
+                temp = temp->next;
             temp->next = newFollower;
         }
         return true;
@@ -71,16 +131,22 @@ boolean addFollower(Social *s, char *follower_id){
 }
 
 // Menambahkan following ke user sosial ke bagian belakang daftar following
-boolean addFollowing(Social *s, char *following_id){
-    FollowAddress newFollowing = (FollowAddress) malloc (sizeof(FollowNode));
-    if (newFollowing != NULL){
+boolean addFollowing(Social *s, char *following_id)
+{
+    FollowAddress newFollowing = (FollowAddress)malloc(sizeof(FollowNode));
+    if (newFollowing != NULL)
+    {
         copyString(newFollowing->user_id, following_id);
         newFollowing->next = NULL;
-        if (s->following == NULL){
+        if (s->following == NULL)
+        {
             s->following = newFollowing;
-        }else{
+        }
+        else
+        {
             FollowAddress temp = s->following;
-            while (temp->next != NULL) temp = temp->next;
+            while (temp->next != NULL)
+                temp = temp->next;
             temp->next = newFollowing;
         }
         return true;
@@ -89,14 +155,20 @@ boolean addFollowing(Social *s, char *following_id){
 }
 
 // Menghapus follower dari user sosial
-boolean removeFollower(Social *s, char *follower_id){
+boolean removeFollower(Social *s, char *follower_id)
+{
     FollowAddress temp = s->followers;
     FollowAddress prev = NULL;
-    while (temp != NULL){
-        if (isStringSame(temp->user_id, follower_id)){
-            if (prev == NULL){
+    while (temp != NULL)
+    {
+        if (isStringSame(temp->user_id, follower_id))
+        {
+            if (prev == NULL)
+            {
                 s->followers = temp->next;
-            }else{
+            }
+            else
+            {
                 prev->next = temp->next;
             }
             free(temp);
@@ -109,14 +181,20 @@ boolean removeFollower(Social *s, char *follower_id){
 }
 
 // Menghapus following dari user sosial
-boolean removeFollowing(Social *s, char *following_id){
+boolean removeFollowing(Social *s, char *following_id)
+{
     FollowAddress temp = s->following;
     FollowAddress prev = NULL;
-    while (temp != NULL){
-        if (isStringSame(temp->user_id, following_id)){
-            if (prev == NULL){
+    while (temp != NULL)
+    {
+        if (isStringSame(temp->user_id, following_id))
+        {
+            if (prev == NULL)
+            {
                 s->following = temp->next;
-            }else{
+            }
+            else
+            {
                 prev->next = temp->next;
             }
             free(temp);
@@ -129,8 +207,10 @@ boolean removeFollowing(Social *s, char *following_id){
 }
 
 // Fungsi untuk mengikuti user lain
-void follow(Word targetUsername, char *loginID){
-    if (isUserLoggedIn() == false){
+void follow(Word targetUsername, char *loginID)
+{
+    if (isUserLoggedIn() == false)
+    {
         printf("Gagal mengikuti user. Silakan login terlebih dahulu.\n");
         return;
     }
@@ -141,26 +221,29 @@ void follow(Word targetUsername, char *loginID){
     isValidUsername(targetUsername, targetUserID);
     User targetUser = getUserByID(targetUserID);
 
-    if (targetUser.userID[0] == '\0'){
+    if (targetUser.userID[0] == '\0')
+    {
         printf("Gagal mengikuti %s. User tidak ditemukan.\n", targetUsernameStr);
         return;
     }
-    
+
     Social *userSocial = searchSocialByUserID(socialList, loginID);
     Social *targetSocial = searchSocialByUserID(socialList, targetUser.userID);
 
-    if (userSocial ==NULL)
+    if (userSocial == NULL)
     {
         insertLastSocialUser(&socialList, loginID);
         userSocial = searchSocialByUserID(socialList, loginID);
     }
-    
-    if (targetSocial == NULL){
+
+    if (targetSocial == NULL)
+    {
         insertLastSocialUser(&socialList, targetUser.userID);
         targetSocial = searchSocialByUserID(socialList, targetUser.userID);
     }
-    
-    if (isFollowing(userSocial, targetUser.userID)) {
+
+    if (isFollowing(userSocial, targetUser.userID))
+    {
         printf("Anda sudah mengikuti %s.\n", targetUser.username);
         return;
     }
@@ -171,8 +254,10 @@ void follow(Word targetUsername, char *loginID){
 }
 
 // Fungsi untuk berhenti mengikuti user lain
-void unfollow(Word targetUsername, char *loginID){
-    if (isUserLoggedIn() == false){
+void unfollow(Word targetUsername, char *loginID)
+{
+    if (isUserLoggedIn() == false)
+    {
         printf("Gagal berhenti mengikuti user. Silakan login terlebih dahulu.\n");
         return;
     }
@@ -183,20 +268,23 @@ void unfollow(Word targetUsername, char *loginID){
     isValidUsername(targetUsername, targetUserID);
     User targetUser = getUserByID(targetUserID);
 
-    if (targetUser.userID[0] == '\0'){
+    if (targetUser.userID[0] == '\0')
+    {
         printf("Gagal berhenti mengikuti %s. User tidak ditemukan.\n", targetUsernameStr);
         return;
     }
 
     Social *userSocial = searchSocialByUserID(socialList, loginID);
     Social *targetSocial = searchSocialByUserID(socialList, targetUser.userID);
-    
-    if (userSocial == NULL || targetSocial == NULL){
+
+    if (userSocial == NULL || targetSocial == NULL)
+    {
         printf("Gagal berhenti mengikuti %s. User tidak ditemukan.\n", targetUsernameStr);
         return;
     }
-    
-    if (!isFollowing(userSocial, targetUser.userID)) {
+
+    if (!isFollowing(userSocial, targetUser.userID))
+    {
         printf("Anda tidak mengikuti %s.\n", targetUsernameStr);
         return;
     }
@@ -207,7 +295,8 @@ void unfollow(Word targetUsername, char *loginID){
 }
 
 // Mencetak detail sosial user
-void printSocialDetail(Social s){
+void printSocialDetail(Social s)
+{
     printf("User ID: %s\n", s.user_id);
     printf("Followers:\n");
     printFollowers(s.followers);
@@ -217,14 +306,17 @@ void printSocialDetail(Social s){
 }
 
 // Mencetak daftar followers
-void printFollowers(FollowAddress followers){
-    if (followers == NULL){
+void printFollowers(FollowAddress followers)
+{
+    if (followers == NULL)
+    {
         printf("  (Tidak memiliki pengikut)\n");
         return;
     }
     FollowAddress temp = followers;
     int i = 1;
-    while (temp != NULL){
+    while (temp != NULL)
+    {
         User tempUser = getUserByID(temp->user_id);
         printf("  %d. %s\n", i, tempUser.username);
         temp = temp->next;
@@ -232,8 +324,10 @@ void printFollowers(FollowAddress followers){
     }
 }
 
-void follower(Word targetUsername){
-    if (isUserLoggedIn() == false){
+void follower(Word targetUsername)
+{
+    if (isUserLoggedIn() == false)
+    {
         printf("Gagal menampilkan followers. Silakan login terlebih dahulu.\n");
         return;
     }
@@ -244,30 +338,35 @@ void follower(Word targetUsername){
     isValidUsername(targetUsername, targetUserID);
     User targetUser = getUserByID(targetUserID);
 
-    if(targetUser.userID[0] == '\0'){
+    if (targetUser.userID[0] == '\0')
+    {
         printf("Gagal menampilkan followers. User %s tidak ditemukan.\n", targetUsernameStr);
         return;
     }
 
     Social *userSocial = searchSocialByUserID(socialList, targetUser.userID);
-    if (userSocial == NULL){
+    if (userSocial == NULL)
+    {
         printf("%s tidak memiliki followers.\n", targetUsernameStr);
         return;
     }
-    
+
     printf("pengikut %s:\n", targetUsernameStr);
     printFollowers(userSocial->followers);
 }
 
 // Mencetak daftar following
-void printFollowing(FollowAddress following){
-    if (following == NULL){
+void printFollowing(FollowAddress following)
+{
+    if (following == NULL)
+    {
         printf("  (Tidak mengikuti siapapun)\n");
         return;
     }
     FollowAddress temp = following;
     int i = 1;
-    while (temp != NULL){
+    while (temp != NULL)
+    {
         User tempUser = getUserByID(temp->user_id);
         printf("  %d. %s\n", i, tempUser.username);
         temp = temp->next;
@@ -275,9 +374,11 @@ void printFollowing(FollowAddress following){
     }
 }
 
-// Menampilkan following dari user tertentu 
-void following(Word targetUsername){
-    if (isUserLoggedIn() == false){
+// Menampilkan following dari user tertentu
+void following(Word targetUsername)
+{
+    if (isUserLoggedIn() == false)
+    {
         printf("Gagal menampilkan following. Silakan login terlebih dahulu.\n");
         return;
     }
@@ -287,17 +388,19 @@ void following(Word targetUsername){
     isValidUsername(targetUsername, targetUserID);
     User targetUser = getUserByID(targetUserID);
 
-    if(targetUser.userID[0] == '\0'){
+    if (targetUser.userID[0] == '\0')
+    {
         printf("Gagal menampilkan following. User %s tidak ditemukan.\n", targetUsernameStr);
         return;
     }
 
     Social *userSocial = searchSocialByUserID(socialList, targetUser.userID);
-    if (userSocial == NULL){
+    if (userSocial == NULL)
+    {
         printf("User %s tidak mengikuti siapapun.\n", targetUser.username);
         return;
     }
-    
+
     printf("%s mengikuti:\n", targetUser.username);
     printFollowing(userSocial->following);
 }
@@ -306,8 +409,10 @@ void following(Word targetUsername){
 // Mengecek apakah user diikuti oleh follower_id
 boolean isFollower(Social *s, char *follower_id){
     FollowAddress temp = s->followers;
-    while (temp != NULL){
-        if (isStringSame(temp->user_id, follower_id)){
+    while (temp != NULL)
+    {
+        if (isStringSame(temp->user_id, follower_id))
+        {
             return true;
         }
         temp = temp->next;
@@ -318,8 +423,10 @@ boolean isFollower(Social *s, char *follower_id){
 // Mengecek apakah user mengikuti following_id
 boolean isFollowing(Social *s, char *following_id){
     FollowAddress temp = s->following;
-    while (temp != NULL){
-        if (isStringSame(temp->user_id, following_id)){
+    while (temp != NULL)
+    {
+        if (isStringSame(temp->user_id, following_id))
+        {
             return true;
         }
         temp = temp->next;

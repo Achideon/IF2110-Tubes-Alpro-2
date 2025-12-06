@@ -37,9 +37,9 @@ typedef struct
 } VoteList;
 
 /* Node dan Vote */
-VoteNode *newVote(const char *user_id,
+VoteNode *newVote(char *user_id,
                   TargetType type,
-                  const char *target_id,
+                  char *target_id,
                   VoteType vote);
 
 AddressVote newNodeVote(VoteNode *v);
@@ -63,17 +63,17 @@ int voteListLength(VoteList l);
 
 /* Search */
 VoteNode *findVote(VoteList l,
-                   const char *user_id,
+                   char *user_id,
                    TargetType ttype,
-                   const char *target_id);
+                   char *target_id);
 
 /* Update vote */
 void updateVoteType(VoteNode *v, VoteType newVote);
 
 /* Delete berdasarkan parameter voting */
-void deleteVoteByParameters(VoteList *l,
-                            const char *user_id,
-                            TargetType ttype,
-                            const char *target_id);
+void deleteVote(VoteList *l,
+                char *user_id,
+                TargetType ttype,
+                char *target_id);
 
 #endif

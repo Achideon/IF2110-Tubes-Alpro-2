@@ -3,9 +3,11 @@
 #include "comment.h"
 #include "user.h"
 
-AddressComment CreateComment(int id, Word author, Word content, Word timestamp) {
+AddressComment CreateComment(int id, Word author, Word content, Word timestamp)
+{
     AddressComment P = (AddressComment)malloc(sizeof(CommentNode));
-    if (P != NULL) {
+    if (P != NULL)
+    {
         P->id = id;
         P->author = author;
         P->content = content;
@@ -18,82 +20,107 @@ AddressComment CreateComment(int id, Word author, Word content, Word timestamp) 
     return P;
 }
 
-void DeallocateNode(AddressComment P) {
-    if (P == NULL) return;
-    
+void DeallocateNode(AddressComment P)
+{
+    if (P == NULL)
+        return;
+
     AddressComment child = P->firstChild;
-    while (child != NULL) {
+    while (child != NULL)
+    {
         AddressComment nextChild = child->nextSibling;
-        DeallocateNode(child); 
+        DeallocateNode(child);
         child = nextChild;
     }
-    
+
     free(P);
 }
 
-AddressComment SearchComment(CommentTree root, int id) {
-    if (root == NULL) {
+AddressComment SearchComment(CommentTree root, int id)
+{
+    if (root == NULL)
+    {
         return NULL;
     }
-    
-    if (root->id == id) {
+
+    if (root->id == id)
+    {
         return root;
     }
-    
+
     // Cari di child
     AddressComment found = SearchComment(root->firstChild, id);
-    if (found != NULL) return found;
-    
+    if (found != NULL)
+        return found;
+
     // Cari di sibling
     return SearchComment(root->nextSibling, id);
 }
 
-void InsertComment(CommentTree *root, int parentId, AddressComment newComment) {
-    if (newComment == NULL) return;
+void InsertComment(CommentTree *root, int parentId, AddressComment newComment)
+{
+    if (newComment == NULL)
+        return;
 
     // KASUS 1: Insert sebagai Root Level (Komentar Utama)
-    if (parentId == ROOT_ID) {
-        if (*root == NULL) {
+    if (parentId == ROOT_ID)
+    {
+        if (*root == NULL)
+        {
             *root = newComment;
-        } else {
+        }
+        else
+        {
             AddressComment temp = *root;
-            while (temp->nextSibling != NULL) {
+            while (temp->nextSibling != NULL)
+            {
                 temp = temp->nextSibling;
             }
             temp->nextSibling = newComment;
         }
-    } 
+    }
 
     // KASUS 2: Insert sebagai Reply (Child)
-    else {
+    else
+    {
         AddressComment parent = SearchComment(*root, parentId);
-        
-        if (parent != NULL) {
+
+        if (parent != NULL)
+        {
             // Jika parent belum punya anak, ini jadi anak pertama
-            if (parent->firstChild == NULL) {
+            if (parent->firstChild == NULL)
+            {
                 parent->firstChild = newComment;
-            } else {
+            }
+            else
+            {
                 // Jika sudah punya anak, masukkan di akhir list anak (sibling dari firstChild)
                 AddressComment temp = parent->firstChild;
-                while (temp->nextSibling != NULL) {
+                while (temp->nextSibling != NULL)
+                {
                     temp = temp->nextSibling;
                 }
                 temp->nextSibling = newComment;
             }
-        } else {
+        }
+        else
+        {
             printf("Gagal: Parent Comment ID %d tidak ditemukan.\n", parentId);
         }
     }
 }
 
-void DeleteComment(CommentTree *root, int id) {
+void DeleteComment(CommentTree *root, int id)
+{
 
-    if (*root == NULL) return;
+    if (*root == NULL)
+        return;
 
-    if ((*root)->id == id) {
+    if ((*root)->id == id)
+    {
         AddressComment temp = *root;
         *root = (*root)->nextSibling;
-        temp->nextSibling = NULL; 
+        temp->nextSibling = NULL;
         DeallocateNode(temp);
         return;
     }
@@ -103,59 +130,88 @@ void DeleteComment(CommentTree *root, int id) {
     DeleteComment(&((*root)->nextSibling), id);
 }
 
-void UpvoteComment(AddressComment C) {
-    if (C != NULL) {
+void addUpvoteComment(AddressComment C)
+{
+    if (C != NULL)
+    {
         C->upvotes++;
     }
 }
 
-void DownvoteComment(AddressComment C) {
-    if (C != NULL) {
+void removeUpvoteComment(AddressComment C)
+{
+    if (C != NULL)
+    {
+        C->upvotes--;
+    }
+}
+
+void addDownvoteComment(AddressComment C)
+{
+    if (C != NULL)
+    {
         C->downvotes++;
     }
 }
 
-int GetCommentKarma(AddressComment C) {
-    if (C == NULL) return 0;
+void removeDownvoteComment(AddressComment C)
+{
+    if (C != NULL)
+    {
+        C->downvotes--;
+    }
+}
+
+int GetCommentKarma(AddressComment C)
+{
+    if (C == NULL)
+        return 0;
     return C->upvotes - C->downvotes;
 }
 
-void PrintCommentTree(CommentTree root, int depth, ListUser *L) { 
-    if (root == NULL) return;
-    
+void PrintCommentTree(CommentTree root, int depth, ListUser *L)
+{
+    if (root == NULL)
+        return;
+
     // 1. Dapatkan Author ID (Word) sebagai String
     char authorID_str[10];
     WordToString(root->author, authorID_str);
-    
+
     // 2. Dapatkan objek User
-    User foundUser = getUserByID(authorID_str); 
-    
+    User foundUser = getUserByID(authorID_str);
+
     // 3. Tentukan nama yang akan ditampilkan
-    char username[MAX_USERNAME_LENGTH]; 
+    char username[MAX_USERNAME_LENGTH];
     copyString(username, foundUser.username);
 
-    if (depth > 0) {
-        for (int i = 0; i < depth - 1; i++) {
-            printf("    "); 
+    if (depth > 0)
+    {
+        for (int i = 0; i < depth - 1; i++)
+        {
+            printf("    ");
         }
         printf("└── ");
     }
 
-    printf("[%d] (%s) ", root->id, username); 
+    printf("[%d] (%s) ", root->id, username);
     PrintWord(root->content);
     printf("\n");
-    
-    for (int i = 0; i < depth; i++) {
-        printf("    "); 
+
+    for (int i = 0; i < depth; i++)
+    {
+        printf("    ");
     }
-    printf("     ↑ %d ↓ %d\n", root->upvotes, root->downvotes); 
-    
+    printf("     ↑ %d ↓ %d\n", root->upvotes, root->downvotes);
+
     // Lakukan Traversal Rekursif
-    PrintCommentTree(root->firstChild, depth + 1, L); 
-    PrintCommentTree(root->nextSibling, depth, L);      
+    PrintCommentTree(root->firstChild, depth + 1, L);
+    PrintCommentTree(root->nextSibling, depth, L);
 }
 
-int CountTotalComments(CommentTree root) {
-    if (root == NULL) return 0;
+int CountTotalComments(CommentTree root)
+{
+    if (root == NULL)
+        return 0;
     return 1 + CountTotalComments(root->firstChild) + CountTotalComments(root->nextSibling);
 }

@@ -1,8 +1,9 @@
-#ifndef VOTING_POST_H
-#define VOTING_POST_H
+#ifndef FITUR_VOTING_H
+#define FITUR_VOTING_H
 
 #include "../adt/post.h"
 #include "../adt/postlist.h"
+#include "../adt/comment.h"
 #include "../adt/user.h"
 #include "../adt/voting.h"
 #include "../utils/string.h"
@@ -13,68 +14,28 @@ extern VoteList *votes;
 extern boolean EndWord;
 extern Word currentWord;
 
-/* ----------------------------------------------------------
-   VOTING POST
-   ---------------------------------------------------------- */
+// Memvalidasi post_id dan mengembalikan vote user pada post tersebut (jika ada).
+VoteNode *validatePostVote(Post **out_post, char *post_id);
 
-void upvotePost(const char *post_id);
-/* I.S.: user_id dan post_id valid.
-   F.S.: vote ditambahkan atau diubah menjadi upvote dan counter diperbarui. */
+// Memvalidasi post_id & comment_id dan mengembalikan vote user pada komentar tersebut (jika ada).
+VoteNode *validateCommentVote(Post **out_post, AddressComment *out_comment, char *post_id, char *comment_id);
 
-void downvotePost(const char *post_id);
-/* I.S.: user_id dan post_id valid.
-   F.S.: vote ditambahkan atau diubah menjadi downvote dan counter diperbarui. */
+// Memberikan atau mengubah vote user pada sebuah post menjadi upvote.
+void upvotePost();
 
-void undoVotePost(const char *post_id);
-/* I.S.: user_id dan post_id valid.
-   F.S.: vote dihapus jika ada dan counter dikembalikan. */
+// Memberikan atau mengubah vote user pada sebuah post menjadi downvote.
+void downvotePost();
 
-/* ----------------------------------------------------------
-   POST HANDLER
-   ---------------------------------------------------------- */
+// Menghapus vote user pada post jika sebelumnya pernah memberi vote.
+void undoVotePost();
 
-void handleUpvotePost();
-/* I.S.: currentWord berada pada token UPVOTE_POST.
-   F.S.: post_id dibaca dan upvotePost dijalankan. */
+// Memberikan atau mengubah vote user pada sebuah komentar menjadi upvote.
+void upvoteComment();
 
-void handleDownvotePost();
-/* I.S.: currentWord berada pada token DOWNVOTE_POST.
-   F.S.: post_id dibaca dan downvotePost dijalankan. */
+// Memberikan atau mengubah vote user pada sebuah komentar menjadi downvote.
+void downvoteComment();
 
-void handleUndoVotePost();
-/* I.S.: currentWord berada pada token UNDO_VOTE_POST.
-   F.S.: post_id dibaca dan undoVotePost dijalankan. */
-
-/* ----------------------------------------------------------
-   VOTING COMMENT
-   ---------------------------------------------------------- */
-
-int upvoteComment(const char *post_id, const char *comment_id);
-/* I.S.: user_id, post_id, comment_id valid.
-   F.S.: vote ditambahkan atau diubah menjadi upvote dan counter diperbarui. */
-
-int downvoteComment(const char *post_id, const char *comment_id);
-/* I.S.: user_id, post_id, comment_id valid.
-   F.S.: vote ditambahkan atau diubah menjadi downvote dan counter diperbarui. */
-
-int undoVoteComment(const char *post_id, const char *comment_id);
-/* I.S.: user_id, post_id, comment_id valid.
-   F.S.: vote dihapus jika ada dan counter dikembalikan. */
-
-/* ----------------------------------------------------------
-   COMMENT HANDLER
-   ---------------------------------------------------------- */
-
-void handleUpvoteComment();
-/* I.S.: currentWord berada pada token UPVOTE_COMMENT.
-   F.S.: post_id dan comment_id dibaca lalu upvoteComment dijalankan. */
-
-void handleDownvoteComment();
-/* I.S.: currentWord berada pada token DOWNVOTE_COMMENT.
-   F.S.: post_id dan comment_id dibaca lalu downvoteComment dijalankan. */
-
-void handleUndoVoteComment();
-/* I.S.: currentWord berada pada token UNDO_VOTE_COMMENT.
-   F.S.: post_id dan comment_id dibaca lalu undoVoteComment dijalankan. */
+// Menghapus vote user pada komentar jika sebelumnya pernah memberi vote.
+void undoVoteComment();
 
 #endif

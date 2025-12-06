@@ -9,11 +9,13 @@
 #include "../adt/mesinkata.h"
 #include "../adt/user.h"
 #include "../adt/postlist.h"
+#include "../adt/post.h"
 #include "../adt/subgrodditList.h"
 #include "../adt/voting.h"
 #include "../utils/string.h"
 #include "../utils/helper.h"
 #include "../adt/social.h"
+#include "../adt/comment.h"
 
 int loadData(){
     printf("Masukkan nama folder penyimpanan: ");
@@ -25,8 +27,9 @@ int loadData(){
     char post_path[NMax * 2];
     char sub_path[NMax * 2];
     char vote_path[NMax * 2];
-    char full_path[NMax * 2];
     char social_path[NMax * 2];
+    char comment_path[NMax * 2];
+
     WordToString(currentWord, file_name);
     // snprintf(dir_path, NMax+6, "../data/%s", file_name); // buat debugging
     snprintf(dir_path, NMax+6, "data/%s", file_name); // buat run di root
@@ -43,12 +46,14 @@ int loadData(){
     sprintf(sub_path, "./%s/subgroddit.csv", dir_path);
     sprintf(vote_path, "./%s/voting.csv", dir_path);
     sprintf(social_path, "./%s/social.csv", dir_path);
+    sprintf(comment_path, "./%s/comment.csv", dir_path);
     
     loadUser(user_path);
     loadPost(post_path);
     loadSubgroddit(sub_path);
     loadVoting(vote_path);
     loadSocial(social_path);
+    loadComment(comment_path); 
     printf("Proses loading berhasil!\n");
     return 1;
 }
@@ -433,6 +438,90 @@ void loadSocial(char* full_path){
     //     printSocialDetail(temp->info);
     //     temp = temp->next;
     // }
+}
+
+void loadComment(char* full_path){
+    char comment_id_str[8];
+    int comment_id;
+    char post_id[8];
+    int parent_id;
+    Word author_id;
+    Word content;
+    Word timestamp;
+    int upvotes;
+    int downvotes;
+
+    STARTWORDFILE(full_path);
+
+    if (EndWordFile) {
+        printf("Peringatan: File comment.csv (%s) tidak dapat dibaca atau kosong. Skip loading comment.\n", full_path);
+        return;
+    }
+
+    for (int i = 0; i < 7; i++) {
+        if (!EndWordFile) {
+            ADVWORDFILE(); 
+        }
+    }
+
+    while (!EndWordFile)
+    {
+        boolean rowValid = true;
+        boolean validNumber = true;
+        char debug[100];
+        comment_id = WordToInt(currentWord, &validNumber);
+        if (!validNumber) rowValid = false;
+        ADVWORDFILE();
+        
+        validNumber = true;
+        WordToString(currentWord, post_id);
+        ADVWORDFILE();
+
+        author_id = currentWord;
+        ADVWORDFILE();
+
+        validNumber = true;
+        parent_id = WordToInt(currentWord, &validNumber);
+        if (!validNumber) rowValid = false;
+        ADVWORDFILE();
+        
+        content = currentWord;
+        ADVWORDFILE();
+
+        WordToString(currentWord, debug);
+        printf("DEBUG: currentWord = %s\n", debug);
+
+        validNumber = true;
+        upvotes = WordToInt(currentWord, &validNumber);
+        if (!validNumber) rowValid = false;
+        ADVWORDFILE();
+
+        validNumber = true;
+        downvotes = WordToInt(currentWord, &validNumber);
+        if (!validNumber) rowValid = false;
+        ADVWORDFILE();
+
+        if (!rowValid) {
+            printf("Peringatan: Data komentar tidak valid, baris dilewati.\n");
+            continue;
+        }
+
+        PostAddress postAddr = SearchPostByID(posts, post_id);
+
+        if (postAddr != NULL) {
+            AddressComment newComment = CreateComment(comment_id, author_id, content, content);
+            if (newComment == NULL) {
+                printf("Peringatan: Gagal membuat komentar ID %d.\n", comment_id);
+                continue;
+            }
+            newComment->upvotes = upvotes;
+            newComment->downvotes = downvotes;
+            InsertComment(&postAddr->info.comments,parent_id, newComment);
+        } else {
+            printf("Peringatan: Post dengan ID %s tidak ditemukan untuk komentar ID %d.\n", post_id, comment_id);
+        }
+    }
+    
 }
 // int main(){
 //     loadData();
