@@ -25,7 +25,7 @@ Groddit sudah dapat digunakan sebagai simulasi jejaring sosial: struktur data di
 ## Struktur Direktori Penting
 
 ```
-├── data/                 # Folder data input (tidak dikomit)
+├── data/                 # Folder data input 
 │   ├── sample/           # Contoh file CSV (user, post, comment, dll.)
 ├── build/                # File hasil kompilasi (.o) dan executable
 ├── bin/                  # Executable final
