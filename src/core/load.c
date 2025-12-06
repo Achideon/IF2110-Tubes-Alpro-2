@@ -59,6 +59,7 @@ int loadData(){
     }
     if (posts == NULL) {
         loadPost(post_path);
+        loadComment(comment_path);
     }else{
         printf("Data post sudah dimuat. Lewati proses pemuatan post.\n");
     }
@@ -80,12 +81,6 @@ int loadData(){
         loadSocial(social_path);
     }else{
         printf("Data social sudah dimuat. Lewati proses pemuatan social.\n");
-    }
-    
-    if (posts == NULL) {
-        loadComment(comment_path);
-    }else{
-        printf("Data comment sudah dimuat. Lewati proses pemuatan comment.\n");
     }
     
     printf("Proses loading berhasil!\n");
