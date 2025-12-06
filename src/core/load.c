@@ -42,13 +42,47 @@ int loadData(){
     }
 
     if (users != NULL || posts != NULL || subgroddits != NULL || votes != NULL || socialList != NULL) {
+        ListUser *tempUser = users;
+        while (tempUser != NULL) {
+            ListUser *nextUser = UL_NEXT(tempUser);
+            free(tempUser);
+            tempUser = nextUser;
+        }
         users = NULL;
+
+        PostAddress tempPost = posts;
+        while (tempPost != NULL) {
+            PostAddress nextPost = PL_NEXT(tempPost);
+            free(tempPost);
+            tempPost = nextPost;
+        }
         posts = NULL;
+
+        SubGrodditList *tempSubgroddit = subgroddits;;
+        while (tempSubgroddit != NULL) {
+            SubGrodditAddress nextSubgroddit = SL_NEXT(tempSubgroddit->head);
+            free(tempSubgroddit);
+            tempSubgroddit = NULL; 
+        }
         subgroddits = NULL;
+
+        VoteList *tempVotes = votes;
+        while (tempVotes != NULL) {
+            AddressVote nextVote = tempVotes->head->next;
+            free(tempVotes);
+            tempVotes = NULL; 
+        }
         votes = NULL;
+
+        SocialList tempSocial = socialList;
+        while (tempSocial != NULL) {
+            SocialList nextSocial = tempSocial->next;
+            free(tempSocial);
+            tempSocial = nextSocial;
+        }
         socialList = NULL;
     }
-    
+
     sprintf(user_path, "./%s/user.csv", dir_path);
     sprintf(post_path, "./%s/post.csv", dir_path);
     sprintf(sub_path, "./%s/subgroddit.csv", dir_path);
