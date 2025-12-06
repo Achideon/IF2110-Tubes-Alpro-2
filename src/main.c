@@ -135,26 +135,32 @@ int main()
         }
         else if (IsSameWord(command, "UPVOTE_POST\0"))
         {
+            ADVWORD();
             upvotePost();
         }
         else if (IsSameWord(command, "DOWNVOTE_POST\0"))
         {
+            ADVWORD();
             downvotePost();
         }
         else if (IsSameWord(command, "UNDO_VOTE_POST\0"))
         {
+            ADVWORD();
             undoVotePost();
         }
         else if (IsSameWord(command, "UPVOTE_COMMENT\0"))
         {
+            ADVWORD();
             upvoteComment();
         }
         else if (IsSameWord(command, "DOWNVOTE_COMMENT\0"))
         {
+            ADVWORD();
             downvoteComment();
         }
         else if (IsSameWord(command, "UNDO_VOTE_COMMENT\0"))
         {
+            ADVWORD();
             undoVoteComment();
         }
         else if (IsSameWord(command, "SAVE\0"))

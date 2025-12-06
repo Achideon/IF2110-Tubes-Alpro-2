@@ -5,14 +5,6 @@ VoteNode *validatePostVote(
     Post **out_post,
     char *post_id)
 {
-
-    ADVWORD();
-    WordToString(currentWord, post_id);
-
-    int len = stringLength(post_id);
-    if (len > 0 && post_id[len - 1] == ';')
-        post_id[len - 1] = '\0';
-
     if (loginID[0] == '\0')
     {
         printf("Anda belum login! Silakan login untuk mengakses fitur ini.\n");
@@ -54,6 +46,7 @@ VoteNode *validatePostVote(
 void upvotePost()
 {
     char post_id[20];
+    WordToString(currentWord, post_id);
     Post *current_post;
 
     VoteNode *existing_vote = validatePostVote(&current_post, post_id);
@@ -104,6 +97,7 @@ void upvotePost()
 void downvotePost()
 {
     char post_id[20];
+    WordToString(currentWord, post_id);
     Post *current_post;
 
     VoteNode *existing_vote = validatePostVote(&current_post, post_id);
@@ -154,6 +148,7 @@ void downvotePost()
 void undoVotePost()
 {
     char post_id[20];
+    WordToString(currentWord, post_id);
     Post *current_post;
 
     VoteNode *existing_vote = validatePostVote(&current_post, post_id);
@@ -195,17 +190,6 @@ VoteNode *validateCommentVote(
     char *post_id,
     char *comment_id)
 {
-    ADVWORD();
-    WordToString(currentWord, post_id);
-    int len = stringLength(post_id);
-    if (len > 0 && post_id[len - 1] == ';')
-        post_id[len - 1] = '\0';
-
-    ADVWORD();
-    WordToString(currentWord, comment_id);
-    int len2 = stringLength(comment_id);
-    if (len2 > 0 && comment_id[len2 - 1] == ';')
-        comment_id[len2 - 1] = '\0';
 
     if (loginID[0] == '\0')
     {
@@ -252,7 +236,11 @@ VoteNode *validateCommentVote(
 void upvoteComment()
 {
     char post_id[20];
+    WordToString(currentWord, post_id);
+
+    ADVWORD();
     char comment_id[20];
+    WordToString(currentWord, comment_id);
     Post *current_post;
     AddressComment current_comment;
 
@@ -300,10 +288,14 @@ void upvoteComment()
     }
 }
 
-void downvoteComment()
+void downvoteComment(Word target_post_id, Word target_comment_id)
 {
     char post_id[20];
+    WordToString(currentWord, post_id);
+
+    ADVWORD();
     char comment_id[20];
+    WordToString(currentWord, comment_id);
     Post *current_post;
     AddressComment current_comment;
 
@@ -350,10 +342,14 @@ void downvoteComment()
     }
 }
 
-void undoVoteComment()
+void undoVoteComment(Word target_post_id, Word target_comment_id)
 {
     char post_id[20];
+    WordToString(currentWord, post_id);
+
+    ADVWORD();
     char comment_id[20];
+    WordToString(currentWord, comment_id);
     Post *current_post;
     AddressComment current_comment;
 

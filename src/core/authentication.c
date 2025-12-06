@@ -101,12 +101,7 @@ void logout()
 void profile(Word username)
 {
     char UserID[8];
-    WordToString(currentWord, UserID);
-    /*
-    int len = stringLength(UserID);
-    if (len > 0 && UserID[len - 1] == ';')
-        UserID[len - 1] = '\0';
-    */
+
     if (isValidUsername(username, UserID))
     {
         User query = getUserByID(UserID);
