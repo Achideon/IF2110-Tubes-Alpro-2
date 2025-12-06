@@ -201,10 +201,12 @@ void saveData(){
     WordToString(currentWord, dir_path);
 
     char full_path[NMax * 2];
-    if (!isDirectoryExist(dir_path)) {
-        snprintf(full_path, sizeof(full_path), "./data/%s", dir_path);
+    snprintf(full_path, sizeof(full_path), "./data/%s", dir_path);
+    if (!isDirectoryExist(full_path)) {
         mkdir(full_path, 0755);
         printf("Folder '%s' tidak ditemukan. Folder baru telah dibuat.\n", dir_path);
+    }else{
+        printf("Folder '%s' ditemukan. Data akan disimpan di folder tersebut.\n", dir_path);
     }
     saveUser(dir_path);
     savePost(dir_path);

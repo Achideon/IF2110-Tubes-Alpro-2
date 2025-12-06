@@ -174,6 +174,10 @@ int main()
             saveData();
             printf("Data berhasil disimpan!\n");
         }
+        else if (IsSameWord(command, "LOAD\0"))
+        {
+            int load_success = loadData();
+        }
         else if (IsSameWord(command, "QUIT\0"))
         {
             printf("Quitting the program...\n");
